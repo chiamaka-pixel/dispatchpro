@@ -10,9 +10,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 
-   - Current phase: **1B Frontend skeleton**
-   - Current step: **Not started** (Phase 1A finished)
-   - Last checkpoint passed: Step 9 (backend pushed to private GitHub)
+- Current phase: **Figma step (colours and wireframes)**
+- Current step: **Choose brand colours** (not started)
+- Last checkpoint passed: Phase 1B (frontend runs at localhost:3000)
 
 ## Phase checklist
 

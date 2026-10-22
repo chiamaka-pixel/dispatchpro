@@ -1,42 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  /* Neutrals */
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --text-muted: #64748b;
-  --text: #0f172a;
+  /* Surfaces */
+  --bg: #0e0e10;
+  --surface: #18181b;
+  --border: rgb(244 244 245 / 0.12);
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
 
   /* Brand */
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-soft: #dbeafe;
-  --focus-ring: #2563eb;
+  --primary: #f59e0b;
+  --primary-hover: #d97706;
+  --on-primary: #0e0e10;
+  --accent-soft: rgb(245 158 11 / 0.15);
+  --focus-ring: #fbbf24;
 
   /* Feedback */
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #b91c1c;
+  --success: #22c55e;
+  --warning: #facc15;
+  --danger: #ef4444;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-border: var(--border);
-  --color-text-muted: var(--text-muted);
   --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
 
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-accent-soft: var(--accent-soft);
   --color-focus-ring: var(--focus-ring);
 
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
 
---font-sans: var(--font-inter);
+  --font-sans: var(--font-inter);
 }
 
 body {
