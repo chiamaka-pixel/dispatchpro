@@ -1,6 +1,6 @@
 # PROGRESS.md: DispatchPro handoff file
 
-Last updated: 2026-10-22. Owner: Julia.
+Last updated: 2026-10-22 7:54pm. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it at the end of every session.
 
@@ -10,14 +10,14 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 
-- Current phase: **1A Backend skeleton**
-- Current step: Step 0 (nothing has been created on the laptop yet)
-- Last checkpoint passed: none yet
+   - Current phase: **1B Frontend skeleton**
+   - Current step: **Not started** (Phase 1A finished)
+   - Last checkpoint passed: Step 9 (backend pushed to private GitHub)
 
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
-- [ ] 1A Backend skeleton
+- [x] 1A Backend skeleton
 - [ ] 1B Frontend skeleton
 - [ ] Figma wireframes (dispatcher board, driver job view, job detail)
 - [ ] 2 Auth, roles, companies (first `migrate` happens here, after the custom User model)
@@ -47,6 +47,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 ## Session log (newest first)
 
 - 2026-10-22: Planning finished. Starting Phase 1A from scratch.
+ - 2026-10-22: Finished Phase 1A. settings.py edited, runserver showed Django welcome page, code pushed to private GitHub repo. Fixed a missing backend/.env on the way. Next is Phase 1B (frontend). Julia is also installing Claude Code in VS Code.
 
 ## Known problems
 
