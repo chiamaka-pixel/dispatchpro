@@ -1,0 +1,53 @@
+# PROGRESS.md: DispatchPro handoff file
+
+Last updated: 2026-10-22. Owner: Julia.
+
+Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it at the end of every session.
+
+## How to start a new AI session (copy this)
+
+> I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Tell me what the current step is and what I must do next. I use Windows, PowerShell and VS Code.
+
+## Current status
+
+- Current phase: **1A Backend skeleton**
+- Current step: Step 0 (nothing has been created on the laptop yet)
+- Last checkpoint passed: none yet
+
+## Phase checklist
+
+- [x] Planning, PRD, design system, architecture
+- [ ] 1A Backend skeleton
+- [ ] 1B Frontend skeleton
+- [ ] Figma wireframes (dispatcher board, driver job view, job detail)
+- [ ] 2 Auth, roles, companies (first `migrate` happens here, after the custom User model)
+- [ ] 3 Jobs and status workflow
+- [ ] First deployment (staging)
+- [ ] 4 Drivers and vehicles
+- [ ] 5 Dispatcher dashboard
+- [ ] 6 Driver mobile view
+- [ ] 7 Fees and failed deliveries
+- [ ] 8 Reports
+- [ ] 9 Maps and customer tracking
+- [ ] 10 Notifications, hardening, real-time
+
+## Decisions made
+
+- Multi-tenant from day one (Company model).
+- Stack: Next.js + TypeScript, Django + DRF, PostgreSQL (see ARCHITECTURE.md).
+- Do NOT run `python manage.py migrate` until the custom `accounts.User` exists (Phase 2).
+- Repository is private on GitHub. Push at the end of every session.
+- Windows laptop, PowerShell, VS Code. Database name: `dispatchpro`.
+
+## Open questions
+
+- Can a seller use more than one logistics company? For v1, a customer or seller belongs to one company. Decide with the pilot company.
+- Pilot company's real fee rules (zones, extra charges, cash on delivery).
+
+## Session log (newest first)
+
+- 2026-10-22: Planning finished. Starting Phase 1A from scratch.
+
+## Known problems
+
+None yet.
