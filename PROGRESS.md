@@ -18,7 +18,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Planning, PRD, design system, architecture
 - [x] 1A Backend skeleton
-- [ ] 1B Frontend skeleton
+- [x] 1B Frontend skeleton
 - [ ] Figma wireframes (dispatcher board, driver job view, job detail)
 - [ ] 2 Auth, roles, companies (first `migrate` happens here, after the custom User model)
 - [ ] 3 Jobs and status workflow
