@@ -29,10 +29,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. Only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` exist. Not installed yet: react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react, shadcn/ui, vitest.
 - [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
 - [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
-- [ ] Step 4: Login page with a validated form
-- [ ] Step 5: After login, call `/auth/me/` and send the user to the right area for their role
-- [ ] Step 6: Decide where to keep the tokens (safety decision) and log out
-
+- [ ] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules, validated form. No server call yet.
+- [ ] Step 5: API client `lib/api.ts` and `NEXT_PUBLIC_API_URL`, connect the form to `/auth/login/`, call `/auth/me/`, send the user to the right area for their role
+- [ ] Step 6: Decide where to keep the tokens (safety decision) and add log out
 
 
 ## Phase checklist
@@ -61,7 +60,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Windows laptop, PowerShell, VS Code. Database name: `dispatchpro`.
 - Design system v2: dark theme, charcoal and amber, no blue. Tokens live in `frontend/app/globals.css`.
 - Figma file "DispatchPro" (wireframes: dispatcher board, job detail, driver job view): https://www.figma.com/design/quU3Ibqts8PtB28N3enMst/DispatchPro?node-id=0-1&t=7FUgCrb7m8aGh3Nm-1 . Exported pictures should be in docs/design/ (not yet pushed).
-
+- shadcn/ui is NOT installed yet. `shadcn init` rewrites `globals.css` and could overwrite our tokens, so for now `Button` and `FormField` are small hand-written components in `frontend/components/ui/`. Revisit before building the data table and dialogs.
+- Frontend imports use relative paths (the `@/` alias was not confirmed).
 ## Open questions
 
 - Can a seller use more than one logistics company? For v1, a customer or seller belongs to one company. Decide with the pilot company.
@@ -85,6 +85,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-23: Phase 2B, Step 3 done and saved: packages installed (resolvers pinned to v5).
 - 2026-10-23: Phase 2B, Step 3 done: frontend packages installed.
 - 2026-10-23: Phase 2 backend finished (14 tests pass). Phase 2B started: frontend checked, tokens confirmed, test page fixed.
 - 2026-10-23: Phase 2 backend finished. 14 tests pass, including tenant isolation.
