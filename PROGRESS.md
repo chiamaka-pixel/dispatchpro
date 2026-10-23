@@ -10,9 +10,11 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 
-- Current phase: **Figma step (colours and wireframes)**
-- Current step: **Choose brand colours** (not started)
-- Last checkpoint passed: Phase 1B (frontend runs at localhost:3000)
+## Current status
+
+- Current phase: **Phase 2: auth, roles and companies**
+- Current step: **Create the custom User model** (not started)
+- Last checkpoint passed: Figma wireframes approved
 
 ## Phase checklist
 
