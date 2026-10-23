@@ -9,10 +9,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. I use Windows, PowerShell and VS Code.
 
 ## Current status
-
--- Current phase: **Phase 2: auth, roles and companies**
-- Current step: **Phase 2, Step 5: superuser and Django admin** (in progress)
-- Last checkpoint passed: Phase 2, Step 4 (first migrate done, `accounts_user` and `companies_company` tables exist)
+- Current phase: **Phase 2B: login page in the Next.js frontend**
+- Current step: **Phase 2B, Step 3: install form and data packages** (not started)
+- Last checkpoint passed: Phase 2B, Step 2 (design tokens present, test page fixed)
 
 ## Phase 2 steps
 
@@ -20,11 +19,21 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 2: Write the `Company` model (name, slug, phone, address, is_active, created_at, updated_at)
 - [x] Step 3: Create the `accounts` app and the custom `User` model (email login, full_name, phone, role, company)
 - [x] Step 4: Ran `makemigrations` (companies 0001, accounts 0001) and the FIRST `migrate`. Migration files are committed to Git.
-- [ ] Step 5: Create a superuser and check the Django admin
-- [ ] Step 6: Login with tokens (`/api/v1/auth/login/`, `/auth/refresh/`) and `GET /auth/me/`
-- [ ] Step 7: Role permission classes and the shared tenant-scoped base viewset
-- [ ] Step 8: Tests, including "company A cannot see company B's data"
-- [ ] Step 9: Commit, push, update this file
+- [x] Step 5: Created a superuser. Added `UserAdmin` with custom forms for email login. Created a demo company and a demo dispatcher in the admin. The database refused a non-superuser with no company.- [ ] - [x] Step 6: JWT login (`/api/v1/auth/login/`, `/auth/refresh/`) and `GET /api/v1/auth/me/`. All endpoints require login by default. Access token 30 minutes, refresh token 7 days.
+- [ ] Step 7: Role permission classes, `CompanyScopedMixin` (tenant isolation), read-only `GET /api/v1/users/` for admins, pagination (25 per page), standard error shape
+- [x] Step 8: Tests with pytest-django (`conftest.py`, `tests/test_auth.py`, `tests/test_users.py`). 14 passed. They prove: login works, wrong password refused, /auth/me/ needs a token, database refuses a non-superuser with no company, an admin sees only their own company's users, another company's user returns 404, only admins may list users, superuser has no API access, users of a deactivated company are refused.
+- [x] Step 9: Committed and pushed.
+
+## Phase 2B steps (frontend login)
+
+- [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. Only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` exist. Not installed yet: react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react, shadcn/ui, vitest.
+- [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
+- [ ] Step 3: Install react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react
+- [ ] Step 4: Login page with a validated form
+- [ ] Step 5: After login, call `/auth/me/` and send the user to the right area for their role
+- [ ] Step 6: Decide where to keep the tokens (safety decision) and log out
+
+
 
 ## Phase checklist
 
@@ -32,7 +41,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] 1A Backend skeleton
 - [x] 1B Frontend skeleton
 - [x] Figma wireframes (dispatcher board, driver job view, job detail)
-- [ ] 2 Auth, roles, companies (in progress, at Step 2)
+- [ ] 2 Auth, roles, companies (backend done; frontend login page still to do)
 - [ ] 3 Jobs and status workflow
 - [ ] First deployment (staging)
 - [ ] 4 Drivers and vehicles
@@ -64,8 +73,22 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Export the three Figma frames as PNG into `docs/design/` and push them.
 - Check which virtual environment is active: the prompt showed `(.venv)`, but the one made in the guide is `backend\venv`. Add `.venv/` to the root `.gitignore`.
 
+## What to give a new AI
+
+For a coding tool that works inside the folder (Claude Code, OpenCode, Cursor): open the `dispatchpro` folder in it, then paste the starter message from the top of this file.
+
+For a chat AI (Claude, ChatGPT): attach AGENTS.md, PROGRESS.md, PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md, paste the starter message, and also attach or paste the files that the current step mentions and any error text.
+
+Never give an AI: `.env`, `.env.local`, passwords, tokens or secret keys.
+
+Figma: link is under Decisions made.
+
 ## Session log (newest first)
 
+- 2026-10-23: Phase 2 backend finished (14 tests pass). Phase 2B started: frontend checked, tokens confirmed, test page fixed.
+- 2026-10-23: Phase 2 backend finished. 14 tests pass, including tenant isolation.
+- 2026-10-23: Phase 2, Step 6 done: JWT login and /auth/me/ work.
+- 2026-10-23: Phase 2, Step 5 done: superuser and Django admin work.
 - 2026-10-23: Phase 2, Step 4 done: first migrate ran on an empty database with the custom User in place.
 - 2026-10-23: Phase 2, Step 3 done: accounts app and custom User written and pushed.
 - 2026-10-23: Phase 2, Step 2 done: Company model and admin written and pushed.
@@ -81,3 +104,6 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - Prompt shows `(.venv)` but the guide made `backend\venv`. Check which one is active. Add `.venv/` to the root `.gitignore`.
 - Figma PNG exports are not yet in `docs/design/`.
+- `POST /api/v1/users/` (create staff) is not built yet. For now, staff are created in the Django admin.
+- No rate limiting on login yet (ARCHITECTURE.md section 10 asks for it). Add before the first deployment.
+- Role checks read `user.company` on every request (one extra database query). Fine for now.

@@ -115,25 +115,9 @@ The owner, Julia, is a university student learning to build this system while ru
 
 ## 10. Phases and current status
 
-Update this list as work is finished. The detailed tracker lives in the DispatchPro build plan doc.
-
-- [x] Planning, PRD, design system, architecture
-- [ ] 1A Backend skeleton (Django, PostgreSQL, settings, Git)
-- [ ] 1B Frontend skeleton (Next.js, TypeScript, Tailwind, shadcn/ui)
-- [ ] Figma wireframes (dispatcher board, driver job view, job detail)
-- [ ] 2 Auth, roles, companies
-- [ ] 3 Jobs and status workflow
-- [ ] First deployment (staging)
-- [ ] 4 Drivers and vehicles
-- [ ] 5 Dispatcher dashboard
-- [ ] 6 Driver mobile view
-- [ ] 7 Fees and failed deliveries
-- [ ] 8 Reports
-- [ ] 9 Maps and customer tracking
-- [ ] 10 Notifications, hardening, real-time
+The current phase, current step and the full checklist live in `PROGRESS.md`. Read it at the start of every session and update it after every finished step.
 
 Only work on the current phase. Do not start a later phase, add features not in the PRD, or refactor unrelated code without asking.
-
 ## 11. Definition of done
 
 A task is done when:
