@@ -10,8 +10,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 2B: login page in the Next.js frontend**
-- Current step: **Phase 2B, Step 3: install form and data packages** (not started)
-- Last checkpoint passed: Phase 2B, Step 2 (design tokens present, test page fixed)
+- Current step: **Phase 2B, Step 4: login page with a validated form** (not started)
+- Last checkpoint passed: Phase 2B, Step 3 (form and data packages installed)
 
 ## Phase 2 steps
 
@@ -28,7 +28,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. Only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` exist. Not installed yet: react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react, shadcn/ui, vitest.
 - [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
-- [ ] Step 3: Install react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react
+- [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
 - [ ] Step 4: Login page with a validated form
 - [ ] Step 5: After login, call `/auth/me/` and send the user to the right area for their role
 - [ ] Step 6: Decide where to keep the tokens (safety decision) and log out
@@ -85,6 +85,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-23: Phase 2B, Step 3 done: frontend packages installed.
 - 2026-10-23: Phase 2 backend finished (14 tests pass). Phase 2B started: frontend checked, tokens confirmed, test page fixed.
 - 2026-10-23: Phase 2 backend finished. 14 tests pass, including tenant isolation.
 - 2026-10-23: Phase 2, Step 6 done: JWT login and /auth/me/ work.
