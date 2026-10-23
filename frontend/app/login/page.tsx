@@ -6,10 +6,12 @@ import { useForm } from "react-hook-form";
 
 import { Button } from "../../components/ui/button";
 import { FormField } from "../../components/ui/form-field";
+import { ApiError, login } from "../../lib/api";
 import { loginSchema, type LoginValues } from "../../lib/schemas/auth";
 
 export default function LoginPage() {
-  const [formIsValid, setFormIsValid] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -20,10 +22,22 @@ export default function LoginPage() {
     mode: "onBlur",
   });
 
-  async function onSubmit() {
-    // Step 5 connects this form to the API. For now we only show that the
-    // validation passed.
-    setFormIsValid(true);
+  async function onSubmit(values: LoginValues) {
+    // Clear old messages before a new try.
+    setServerError(null);
+    setLoggedIn(false);
+
+    try {
+      await login(values.email, values.password);
+      // We do not keep the tokens yet. Step 6 decides where to keep them safely.
+      setLoggedIn(true);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setServerError(error.message);
+      } else {
+        setServerError("Something went wrong. Please try again.");
+      }
+    }
   }
 
   return (
@@ -56,9 +70,15 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        {formIsValid && (
+        {serverError && (
+          <p role="alert" className="mt-4 text-sm text-danger">
+            {serverError}
+          </p>
+        )}
+
+        {loggedIn && (
           <p role="status" className="mt-4 text-sm text-success">
-            The form is valid. Connecting to the server comes in the next step.
+            The server accepted your email and password.
           </p>
         )}
       </div>

@@ -9,15 +9,16 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. I use Windows, PowerShell and VS Code.
 
 ## Current status
-      - Current phase: **Phase 2B: login page in the Next.js frontend**
-   - Current step: **Phase 2B, Step 5, part 3: connect the login form to the server** (api.ts written but NOT yet type-checked or tested)
-   - Last checkpoint passed: Phase 2B, Step 4 (login page at /login validates input). Backend answers 401 with the standard error shape at /api/v1/auth/me/ (checked in the browser).
+- Current phase: **Phase 2B: login page in the Next.js frontend**
+- Current step: **Phase 2B, Step 5, part 3, piece 1b: test the login form in the browser**
+- Last checkpoint passed: Piece 1 code is saved in `app/login/page.tsx` (checked on disk: it has `ApiError`, and the old "form is valid" text is gone). `npx tsc --noEmit` and `npm run lint` pass. NOT yet tested in the browser.
 
 ## Phase 2 steps
 
 - [x] Step 1: Created `backend/apps/` (with `__init__.py`) and the `companies` app at `backend/apps/companies/`. Set `name = "apps.companies"` in its `apps.py`. Added `"apps.companies"` to `INSTALLED_APPS`. No migration run.
 - [x] Part 2: wrote `frontend/lib/api.ts`. It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass in the terminal. `frontend/.env.local` exists and is ignored by Git. The move is not committed yet.
-- [x] Step 3: Create the `accounts`- app and the custom `User` model (email login, full_name, phone, role, company)
+ - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
+ - [x] Piece 1: `onSubmit` calls `login()`, shows a red message on error and a green message on success. Tokens are NOT kept yet. Type check and lint pass. Not yet tested in the browser.
 - [x] Step 4: Ran `makemigrations` (companies 0001, accounts 0001) and the FIRST `migrate`. Migration files are committed to Git.
 - [x] Step 5: Created a superuser. Added `UserAdmin` with custom forms for email login. Created a demo company and a demo dispatcher in the admin. The database refused a non-superuser with no company.- [ ] - [x] Step 6: JWT login (`/api/v1/auth/login/`, `/auth/refresh/`) and `GET /api/v1/auth/me/`. All endpoints require login by default. Access token 30 minutes, refresh token 7 days.
 - [ ] Step 7: Role permission classes, `CompanyScopedMixin` (tenant isolation), read-only `GET /api/v1/users/` for admins, pagination (25 per page), standard error shape
@@ -28,10 +29,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. Only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` exist. Not installed yet: react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react, shadcn/ui, vitest.
 - [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
-- [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
-   - [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules, validated form. No server call yet. Tested in the browser.
-   - [ ] Step 5: Connect the form to the server.
-     - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` with NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1 was explained to Julia (not confirmed that it exists or that the frontend was restarted).
+- [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.  - [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules, validated form. No server call yet. Tested in the browser.  - [ ] Step 5: Connect the form to the server.
+- [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` with NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1 was explained to Julia (not confirmed that it exists or that the frontend was restarted).
      - [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). Not yet checked with `npx tsc --noEmit` and `npm run lint`.
      - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
      - [ ] Step 6: Decide where to keep the tokens (safety decision) and add log out
@@ -70,7 +69,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Can a seller use more than one logistics company? For v1, a customer or seller belongs to one company. Decide with the pilot company.
 - Pilot company's real fee rules (zones, extra charges, cash on delivery).
 - Julia's real weekly hours, to rescale the time estimate.
-
+- The login page has no Figma frame. It follows DESIGN_SYSTEM.md only. Design it in Figma and polish it after the login flow works.
 ## To do when there is time
 
 - Export the three Figma frames as PNG into `docs/design/` and push them.
@@ -88,6 +87,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written: login form calls the server. Next: test in the browser (wrong and right password).
 - 2026-10-23: Phase 2B, Step 5 part 2c done: api.ts moved from lib/schemas/ to lib/api.ts. Type check and lint pass. Backend login contract verified (email in, access and refresh out). Next: connect the login form (part 3).
 - 2026-10-23: Phase 2B, Step 5 part 2b done: backend login contract checked (email in, access and refresh out). Next: connect the login form (part 3).
 - 2026-10-23: Phase 2B, Step 5 part 2 checked: api.ts passes type check and lint. .env.local exists and is git-ignored. Next: verify the backend login field name, then connect the form.
