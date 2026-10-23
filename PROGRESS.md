@@ -1,5 +1,5 @@
 # PROGRESS.md: DispatchPro handoff file
-
+- 2026-10-23: Figma wireframes done: dispatcher board, driver job view, job detail (Figma file DispatchPro). Design system updated to v2 (dark, charcoal and amber, no blue).
 Last updated: 2026-10-22 7:54pm. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it at the end of every session.
@@ -21,7 +21,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Planning, PRD, design system, architecture
 - [x] 1A Backend skeleton
 - [x] 1B Frontend skeleton
-- [ ] Figma wireframes (dispatcher board, driver job view, job detail)
+- [x] Figma wireframes (dispatcher board, driver job view, job detail)
 - [ ] 2 Auth, roles, companies (first `migrate` happens here, after the custom User model)
 - [ ] 3 Jobs and status workflow
 - [ ] First deployment (staging)
