@@ -39,7 +39,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Repository is private on GitHub (chiamaka-pixel/dispatchpro). Push at the end of every session.
 - Windows laptop, PowerShell, VS Code. Database name: `dispatchpro`.
 - Design system v2: dark theme, charcoal and amber, no blue. Tokens live in `frontend/app/globals.css`.
-
+- Figma file "DispatchPro" (wireframes: dispatcher board, job detail, driver job view): https://www.figma.com/design/quU3Ibqts8PtB28N3enMst/DispatchPro?node-id=0-1&t=7FUgCrb7m8aGh3Nm-1 . Exported pictures are in docs/design/.
 ## Open questions
 
 - Can a seller use more than one logistics company? For v1, a customer or seller belongs to one company. Decide with the pilot company.
