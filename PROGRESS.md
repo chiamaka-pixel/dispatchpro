@@ -108,3 +108,4 @@ Figma: link is under Decisions made.
 - `POST /api/v1/users/` (create staff) is not built yet. For now, staff are created in the Django admin.
 - No rate limiting on login yet (ARCHITECTURE.md section 10 asks for it). Add before the first deployment.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
+- `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
