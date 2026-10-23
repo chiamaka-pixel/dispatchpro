@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_filters",
     "drf_spectacular",
+    "apps.companies",
 ]
 
 MIDDLEWARE = [
