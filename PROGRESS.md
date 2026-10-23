@@ -6,35 +6,44 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## How to start a new AI session (copy this)
 
-> I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. I use Windows, PowerShell and VS Code.
+> I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
+
 - Current phase: **Phase 2B: login page in the Next.js frontend**
 - Current step: **Phase 2B, Step 5, part 3, piece 1b: test the login form in the browser**
-- Last checkpoint passed: Piece 1 code is saved in `app/login/page.tsx` (checked on disk: it has `ApiError`, and the old "form is valid" text is gone). `npx tsc --noEmit` and `npm run lint` pass. NOT yet tested in the browser.
+- Last checkpoint passed: piece 1 code is saved in `frontend/app/login/page.tsx` (checked on disk: it has `ApiError`, and the old "The form is valid" text is gone). `npx tsc --noEmit` and `npm run lint` pass. NOT yet tested in the browser.
+- Not sure yet: whether the `page.tsx` change is committed and pushed. Run `git status` to see the real state.
 
-## Phase 2 steps
+## Phase 2 steps (backend)
 
 - [x] Step 1: Created `backend/apps/` (with `__init__.py`) and the `companies` app at `backend/apps/companies/`. Set `name = "apps.companies"` in its `apps.py`. Added `"apps.companies"` to `INSTALLED_APPS`. No migration run.
-- [x] Part 2: wrote `frontend/lib/api.ts`. It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass in the terminal. `frontend/.env.local` exists and is ignored by Git. The move is not committed yet.
- - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
- - [x] Piece 1: `onSubmit` calls `login()`, shows a red message on error and a green message on success. Tokens are NOT kept yet. Type check and lint pass. Not yet tested in the browser.
+- [x] Step 2: Wrote the `Company` model (name, slug, phone, address, is_active, created_at, updated_at).
+- [x] Step 3: Created the `accounts` app and the custom `User` model (email login, full_name, phone, role, company).
 - [x] Step 4: Ran `makemigrations` (companies 0001, accounts 0001) and the FIRST `migrate`. Migration files are committed to Git.
-- [x] Step 5: Created a superuser. Added `UserAdmin` with custom forms for email login. Created a demo company and a demo dispatcher in the admin. The database refused a non-superuser with no company.- [ ] - [x] Step 6: JWT login (`/api/v1/auth/login/`, `/auth/refresh/`) and `GET /api/v1/auth/me/`. All endpoints require login by default. Access token 30 minutes, refresh token 7 days.
-- [ ] Step 7: Role permission classes, `CompanyScopedMixin` (tenant isolation), read-only `GET /api/v1/users/` for admins, pagination (25 per page), standard error shape
+- [x] Step 5: Created a superuser. Added `UserAdmin` with custom forms for email login. Created a demo company and a demo dispatcher in the admin. The database refused a non-superuser with no company.
+- [x] Step 6: JWT login (`/api/v1/auth/login/`, `/auth/refresh/`) and `GET /api/v1/auth/me/`. All endpoints require login by default. Access token 30 minutes, refresh token 7 days.
+- [x] Step 7: Role permission classes, `CompanyScopedMixin` (tenant isolation), read-only `GET /api/v1/users/` for admins, pagination (25 per page), standard error shape. (Marked done on 2026-10-23 because the 14 tests in Step 8 prove roles and tenant isolation. Julia reported the backend as done.)
 - [x] Step 8: Tests with pytest-django (`conftest.py`, `tests/test_auth.py`, `tests/test_users.py`). 14 passed. They prove: login works, wrong password refused, /auth/me/ needs a token, database refuses a non-superuser with no company, an admin sees only their own company's users, another company's user returns 404, only admins may list users, superuser has no API access, users of a deactivated company are refused.
 - [x] Step 9: Committed and pushed.
 
 ## Phase 2B steps (frontend login)
 
-- [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. Only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` exist. Not installed yet: react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react, shadcn/ui, vitest.
+- [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. At the start only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` existed.
 - [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
-- [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers, @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.  - [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules, validated form. No server call yet. Tested in the browser.  - [ ] Step 5: Connect the form to the server.
-- [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` with NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1 was explained to Julia (not confirmed that it exists or that the frontend was restarted).
-     - [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). Not yet checked with `npx tsc --noEmit` and `npm run lint`.
-     - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
-     - [ ] Step 6: Decide where to keep the tokens (safety decision) and add log out
-
+- [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers (pinned to v5), @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
+- [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules (`lib/schemas/auth.ts`), validated form. Tested in the browser. Committed as e89adb0.
+- [ ] Step 5: Connect the form to the server.
+  - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` exists and is ignored by Git (checked 2026-10-23, contents never shown). NOT yet confirmed: that `npm run dev` was restarted after `.env.local` was made.
+  - [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass. Committed and pushed.
+  - [x] Part 2b: backend login contract verified: field `email`, default SimpleJWT view, returns `access` and `refresh`. api.ts matches.
+  - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
+    - [x] Piece 1: `onSubmit` calls `login()`. Red message on error, green message on success. Tokens are NOT kept yet.
+    - [ ] Piece 1b: test in the browser. The backend must run (`python manage.py runserver` in `backend`). Restart `npm run dev` first, because `.env.local` is read only at start. Test a wrong password, then the right one. Julia types the password herself and never shares it.
+    - [ ] Piece 2: clear messages. First check what the server really sends for a wrong password (the standard `code` and `message`, or SimpleJWT's default `detail`). `apiFetch` reads `message`, so it may need a small fix.
+    - [ ] Piece 3: add a `me()` function to `lib/api.ts`. Call `/auth/me/` with the access token to get the role.
+    - [ ] Piece 4: redirect by role.
+- [ ] Step 6: Decide where to keep the tokens (safety decision) and add log out.
 
 ## Phase checklist
 
@@ -42,7 +51,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] 1A Backend skeleton
 - [x] 1B Frontend skeleton
 - [x] Figma wireframes (dispatcher board, driver job view, job detail)
-- [ ] 2 Auth, roles, companies (backend done; frontend login page still to do)
+- [ ] 2 Auth, roles, companies (backend done; frontend login page in progress)
 - [ ] 3 Jobs and status workflow
 - [ ] First deployment (staging)
 - [ ] 4 Drivers and vehicles
@@ -57,29 +66,32 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - Multi-tenant from day one (Company model).
 - Stack: Next.js + TypeScript, Django + DRF, PostgreSQL (see ARCHITECTURE.md).
-- Do NOT run `python manage.py migrate` until the custom `accounts.User` is written and `AUTH_USER_MODEL` is set (Phase 2, Step 4).
+- Do NOT run `python manage.py migrate` until the custom `accounts.User` is written and `AUTH_USER_MODEL` is set (done in Phase 2). Do not reset the database without asking Julia.
 - Repository is private on GitHub (chiamaka-pixel/dispatchpro). Push at the end of every session.
 - Windows laptop, PowerShell, VS Code. Database name: `dispatchpro`.
-- Design system v2: dark theme, charcoal and amber, no blue. Tokens live in `frontend/app/globals.css`.
+- Design system v2: dark theme, charcoal and amber, no blue, text on amber is always dark. Tokens live in `frontend/app/globals.css`.
 - Figma file "DispatchPro" (wireframes: dispatcher board, job detail, driver job view): https://www.figma.com/design/quU3Ibqts8PtB28N3enMst/DispatchPro?node-id=0-1&t=7FUgCrb7m8aGh3Nm-1 . Exported pictures should be in docs/design/ (not yet pushed).
-- shadcn/ui is NOT installed yet. `shadcn init` rewrites `globals.css` and could overwrite our tokens, so for now `Button` and `FormField` are small hand-written components in `frontend/components/ui/`. Revisit before building the data table and dialogs.
+- The login page has no Figma frame. It follows DESIGN_SYSTEM.md only. Design it in Figma and polish it after the login flow works.
+- shadcn/ui is NOT installed on purpose. `shadcn init` rewrites `globals.css` and could overwrite our tokens, so for now `Button` and `FormField` are small hand-written components in `frontend/components/ui/`. Revisit before building the data table and dialogs.
 - Frontend imports use relative paths (the `@/` alias was not confirmed).
+- The API client lives at `frontend/lib/api.ts`. The `lib/schemas/` folder is only for Zod form rules.
+
 ## Open questions
 
 - Can a seller use more than one logistics company? For v1, a customer or seller belongs to one company. Decide with the pilot company.
 - Pilot company's real fee rules (zones, extra charges, cash on delivery).
 - Julia's real weekly hours, to rescale the time estimate.
-- The login page has no Figma frame. It follows DESIGN_SYSTEM.md only. Design it in Figma and polish it after the login flow works.
+
 ## To do when there is time
 
 - Export the three Figma frames as PNG into `docs/design/` and push them.
-- Check which virtual environment is active: the prompt showed `(.venv)`, but the one made in the guide is `backend\venv`. Add `.venv/` to the root `.gitignore`.
+- Check which virtual environment is active: the prompt shows `(.venv)`, but the one made in the guide is `backend\venv`. Add `.venv/` to the root `.gitignore`.
 
 ## What to give a new AI
 
 For a coding tool that works inside the folder (Claude Code, OpenCode, Cursor): open the `dispatchpro` folder in it, then paste the starter message from the top of this file.
 
-For a chat AI (Claude, ChatGPT): attach AGENTS.md, PROGRESS.md, PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md, paste the starter message, and also attach or paste the files that the current step mentions and any error text.
+For a chat AI (Claude, ChatGPT): attach AGENTS.md, PROGRESS.md, PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md, paste the starter message, and also attach or paste the files that the current step mentions (for now `frontend/app/login/page.tsx` and `frontend/lib/api.ts`) and any error text.
 
 Never give an AI: `.env`, `.env.local`, passwords, tokens or secret keys.
 
@@ -87,29 +99,22 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
-- 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written: login form calls the server. Next: test in the browser (wrong and right password).
-- 2026-10-23: Phase 2B, Step 5 part 2c done: api.ts moved from lib/schemas/ to lib/api.ts. Type check and lint pass. Backend login contract verified (email in, access and refresh out). Next: connect the login form (part 3).
-- 2026-10-23: Phase 2B, Step 5 part 2b done: backend login contract checked (email in, access and refresh out). Next: connect the login form (part 3).
-- 2026-10-23: Phase 2B, Step 5 part 2 checked: api.ts passes type check and lint. .env.local exists and is git-ignored. Next: verify the backend login field name, then connect the form.
-- 2026-10-23: Phase 2B, Step 5 parts 1 and 2: backend checked, api.ts written (not yet tested). Next: type-check, then connect the form.
+- 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written and saved. Lesson: the browser showed the OLD page because the new code was not saved into the file. Always check the file on disk with `Select-String` before testing. Next: browser test (piece 1b).
+- 2026-10-23: Phase 2B, Step 5 part 2 done: api.ts was in `lib/schemas/` by mistake and was moved to `lib/api.ts`. Type check and lint pass. `.env.local` exists and is git-ignored. Backend login contract verified (email in, access and refresh out).
 - 2026-10-23: Phase 2B, Step 4 done: login form validates in the browser. Committed as e89adb0.
-- 2026-10-23: Phase 2B, Step 4 done: login page form works and validates. Committed as e89adb0.
 - 2026-10-23: Phase 2B, Step 3 done and saved: packages installed (resolvers pinned to v5).
-- 2026-10-23: Phase 2B, Step 3 done: frontend packages installed.
-- 2026-10-23: Phase 2 backend finished (14 tests pass). Phase 2B started: frontend checked, tokens confirmed, test page fixed.
-- 2026-10-23: Phase 2 backend finished. 14 tests pass, including tenant isolation.
+- 2026-10-23: Phase 2 backend finished (14 tests pass, including tenant isolation). Phase 2B started: frontend checked, tokens confirmed, test page fixed.
 - 2026-10-23: Phase 2, Step 6 done: JWT login and /auth/me/ work.
 - 2026-10-23: Phase 2, Step 5 done: superuser and Django admin work.
 - 2026-10-23: Phase 2, Step 4 done: first migrate ran on an empty database with the custom User in place.
 - 2026-10-23: Phase 2, Step 3 done: accounts app and custom User written and pushed.
 - 2026-10-23: Phase 2, Step 2 done: Company model and admin written and pushed.
-- 2026-10-23: Phase 2, Step 1 done: `companies` app created and registered. Next: the Company model.
+- 2026-10-23: Phase 2, Step 1 done: `companies` app created and registered.
 - 2026-10-23: Pushed Figma link and cleaned PROGRESS.md to GitHub.
 - 2026-10-23: Figma wireframes done: dispatcher board, driver job view, job detail (Figma file DispatchPro). Design system updated to v2 (dark, charcoal and amber, no blue).
 - 2026-10-22: Finished Phase 1B. Frontend runs at localhost:3000.
 - 2026-10-22: Finished Phase 1A. settings.py edited, runserver showed the Django welcome page, code pushed to the private GitHub repo. Fixed a missing backend/.env on the way.
 - 2026-10-22: Planning finished.
-
 
 ## Known problems
 
@@ -119,4 +124,4 @@ Figma: link is under Decisions made.
 - No rate limiting on login yet (ARCHITECTURE.md section 10 asks for it). Add before the first deployment.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
 - `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
-      - Verified 2026-10-23: backend login field is `email` (USERNAME_FIELD in accounts/models.py) and the view is the default SimpleJWT TokenObtainPairView, so it returns `access` and `refresh`. api.ts matches.
+- VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
