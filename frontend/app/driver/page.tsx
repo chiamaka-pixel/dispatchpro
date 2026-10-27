@@ -3,8 +3,7 @@ import { requireUser } from "../../lib/server/session";
 
 export default async function DriverPage() {
   // Only drivers may see this page.
-  const user = await requireUser(["driver"]);
-
+  const user = await requireUser(["driver"], "/driver");
   return (
     <main className="min-h-screen p-4">
       <div className="rounded-xl border border-border bg-surface p-6">

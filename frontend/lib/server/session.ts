@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { apiFetch } from "../api";
 import { homePathForRole, type Role } from "../roles";
-import { ACCESS_COOKIE } from "./cookies";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "./cookies";
 
 // What /auth/me/ returns (see backend UserSerializer).
 // Hand-written for now. Replace with generated API types later.
@@ -30,11 +30,25 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   }
 }
 
-// Use at the top of a protected page.
-// No user: go to /login. Wrong role: go to that role's own area.
-export async function requireUser(allowed?: Role[]): Promise<CurrentUser> {
+// Use at the top of a protected page. `returnTo` is the page's own address.
+// No user: try to renew the login, or go to /login.
+// Wrong role: go to that role's own area.
+export async function requireUser(
+  allowed: Role[] | undefined,
+  returnTo: string,
+): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+
+  if (!user) {
+    // The access cookie may just have expired. If we still hold a
+    // refresh cookie, ask the front desk for a new access cookie.
+    const cookieStore = await cookies();
+    if (cookieStore.get(REFRESH_COOKIE)?.value) {
+      redirect(`/api/session/refresh?next=${encodeURIComponent(returnTo)}`);
+    }
+    redirect("/login");
+  }
+
   if (allowed && !allowed.includes(user.role)) {
     redirect(homePathForRole(user.role) ?? "/login");
   }

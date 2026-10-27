@@ -9,9 +9,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Phase 2B: login page in the Next.js frontend**
-- Current step: **Phase 2B, Step 7: automatic renewal of the access token**
-- Last checkpoint passed: secure login works (2026-10-27). Cookies are httpOnly, role redirect and log out work, `loading.tsx` files added because `cacheComponents` is on. `npx tsc --noEmit` and `npm run lint` passed before the loading files; run them again.
+- Current phase: **Phase 3: jobs and the status workflow (not started)**
+- Current step: **Phase 3, Step 1: plan the job models (DeliveryJob, JobEvent) before writing code**
+- Last checkpoint passed: Phase 2 finished (2026-10-27). Secure login, renewal, log out and role redirect work. 17 backend tests pass.
 
 ## Phase 2 steps (backend)
 
@@ -42,14 +42,15 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
    - [x] Piece 2: friendly messages (2026-10-27). The server sends `{code, message, details}`. `friendlyLoginError` in `app/login/page.tsx` shows: "Wrong email or password. Please try again." for `authentication_failed`, "Cannot reach the server..." for `network_error`, and a general message for anything else. Tested in the browser.
       - [x] Piece 3: `getCurrentUser()` and `requireUser()` in `lib/server/session.ts` call `/auth/me/` with the access cookie. (Written there, not in `lib/api.ts`.)
     - [x] Piece 4: redirect by role. The login route returns `redirectTo` from `lib/roles.ts` (admin and dispatcher to `/dispatch`, driver to `/driver`). A customer is refused with `no_access_area` because there is no customer area yet. Placeholder pages `app/dispatch/page.tsx` and `app/driver/page.tsx` check the role. Tested 2026-10-27: login, log out, guard without login, and wrong role all work.  - - [x] Step 6: Tokens are kept in httpOnly cookies (`dp_access` 30 minutes, `dp_refresh` 7 days), set by Next.js route handlers `app/api/session/login` and `app/api/session/logout`. Log out button in `components/logout-button.tsx`. Checked: `document.cookie` does not show the tokens.
-- [ ] Step 7: Automatic renewal of the access token with the refresh cookie (today the person must log in again after 30 minutes).
+- [x] Step 7: Automatic renewal of the access token (2026-10-27). `lib/server/session.ts` sends the person to `app/api/session/refresh` when the access cookie is missing but a refresh cookie exists. The route asks Django for a new token, checks it with `/auth/me/`, and returns to `/dispatch` or `/driver` (only those two are allowed). On any failure, cookies are cleared and the person goes to `/login`. Tested in the browser: renewal works (the backend showed `POST /api/v1/auth/refresh/ 200`). Cookie settings live in `lib/server/cookies.ts` (`setAuthCookies`, `clearAuthCookies`). The login page shows a friendly message for HTTP 429.
+
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
 - [x] 1A Backend skeleton
 - [x] 1B Frontend skeleton
 - [x] Figma wireframes (dispatcher board, driver job view, job detail)
-- [ ] 2 Auth, roles, companies (backend done; frontend login page in progress)
+- [x] 2 Auth, roles, companies (backend and frontend login done, 2026-10-27)
 - [ ] 3 Jobs and status workflow
 - [ ] First deployment (staging)
 - [ ] 4 Drivers and vehicles
@@ -99,6 +100,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-27: Phase 2 finished. Added automatic token renewal (`app/api/session/refresh`), cookie helpers, and a friendly message for too many login attempts. Renewal tested in the browser (refresh 200). Next: Phase 3.
 - 2026-10-27: OpenCode added login rate limiting (5/min per IP) and lowercase emails for new users. Reviewed with `git diff` and `pytest` (17 passed). Committed. Known problem: the limit is per IP, to fix before deployment.
 - 2026-10-27: Phase 2B, Steps 5 and 6 done. Login works with httpOnly cookies set by Next.js route handlers. Role redirect, guard and log out tested in the browser. Added `loading.tsx` for `/dispatch` and `/driver`. Next: automatic token renewal.
 - 2026-10-24: Phase 2B, Step 5 part 3 piece 1b done. Login failed because the email was compared exactly (users stored with capitals). Fixed with an `__iexact` lookup in `UserManager.get_by_natural_key`, plus a test. 15 tests pass. Login works in the browser.
@@ -135,3 +137,6 @@ Figma: link is under Decisions made.
 - BEFORE DEPLOYMENT: the login rate limit (5 per minute) is counted per IP (`REMOTE_ADDR`, in `apps/accounts/throttling.py`). Behind the Next.js front desk and on the host, all users share one IP, so they would share one limit. Fix: count per email plus the real client IP (pass `X-Forwarded-For` from the front desk and set `NUM_PROXIES`), with a test.
 - The throttle counter is shared between tests. Add an autouse fixture in `conftest.py` that clears the cache before each test.
 - The login page does not show a friendly message for HTTP 429 (too many attempts) yet. Added in Step 7.
+- The renewal failure path (a fake or expired refresh cookie) was not tested in the browser. Test A (renewal works) passed.
+- If the backend is off when a page loads, the person is sent through the renewal route and may end up on the login page.
+- The refresh token is not rotated or cancelled on the backend yet (same as the log out problem above).

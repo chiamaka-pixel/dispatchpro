@@ -3,8 +3,7 @@ import { requireUser } from "../../lib/server/session";
 
 export default async function DispatchPage() {
   // Only admins and dispatchers may see this page.
-  const user = await requireUser(["admin", "dispatcher"]);
-
+  const user = await requireUser(["admin", "dispatcher"], "/dispatch");  
   return (
     <main className="min-h-screen p-6">
       <div className="mx-auto max-w-3xl rounded-xl border border-border bg-surface p-6">

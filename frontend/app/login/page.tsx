@@ -15,6 +15,9 @@ import { loginSchema, type LoginValues } from "../../lib/schemas/auth";
 // nobody can find out which emails have accounts.
 function friendlyLoginError(error: unknown): string {
   if (error instanceof ApiError) {
+        if (error.status === 429) {
+      return "Too many attempts. Please wait a minute and try again.";
+    }
     if (error.code === "authentication_failed") {
       return "Wrong email or password. Please try again.";
     }
