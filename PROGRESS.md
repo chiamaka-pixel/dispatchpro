@@ -9,9 +9,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Phase 3: jobs and the status workflow (not started)**
-- Current step: **Phase 3, Step 1: plan the job models (DeliveryJob, JobEvent) before writing code**
-- Last checkpoint passed: Phase 2 finished (2026-10-27). Secure login, renewal, log out and role redirect work. 17 backend tests pass.
+- Current phase: **Phase 3: jobs and the status workflow**
+- Current step: **Phase 3, Step 3: the workflow table and `change_status()`**
+- Last checkpoint passed: Steps 1 and 2 done (2026-10-28). `fleet` and `jobs` apps migrated. 28 tests pass.
 
 ## Phase 2 steps (backend)
 
@@ -43,6 +43,14 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
       - [x] Piece 3: `getCurrentUser()` and `requireUser()` in `lib/server/session.ts` call `/auth/me/` with the access cookie. (Written there, not in `lib/api.ts`.)
     - [x] Piece 4: redirect by role. The login route returns `redirectTo` from `lib/roles.ts` (admin and dispatcher to `/dispatch`, driver to `/driver`). A customer is refused with `no_access_area` because there is no customer area yet. Placeholder pages `app/dispatch/page.tsx` and `app/driver/page.tsx` check the role. Tested 2026-10-27: login, log out, guard without login, and wrong role all work.  - - [x] Step 6: Tokens are kept in httpOnly cookies (`dp_access` 30 minutes, `dp_refresh` 7 days), set by Next.js route handlers `app/api/session/login` and `app/api/session/logout`. Log out button in `components/logout-button.tsx`. Checked: `document.cookie` does not show the tokens.
 - [x] Step 7: Automatic renewal of the access token (2026-10-27). `lib/server/session.ts` sends the person to `app/api/session/refresh` when the access cookie is missing but a refresh cookie exists. The route asks Django for a new token, checks it with `/auth/me/`, and returns to `/dispatch` or `/driver` (only those two are allowed). On any failure, cookies are cleared and the person goes to `/login`. Tested in the browser: renewal works (the backend showed `POST /api/v1/auth/refresh/ 200`). Cookie settings live in `lib/server/cookies.ts` (`setAuthCookies`, `clearAuthCookies`). The login page shows a friendly message for HTTP 429.
+
+## Phase 3 steps (jobs and status workflow, backend)
+
+- [x] Step 1: `fleet` app with `DriverProfile` (the user must be a driver of the same company). 3 tests. Migration `fleet 0001`.
+- [x] Step 2: `jobs` app with `DeliveryJob` (random tracking code `DP-XXXXXX`, database rules for weight, driver and creator in the same company) and `JobEvent` (append-only ledger). Read-only in the Django admin. 8 tests. Migration `jobs 0001`. 28 tests pass in total (2026-10-28).
+- [ ] Step 3: workflow table, `change_status()`, `create_job()`, `FailedDelivery`.
+- [ ] Step 4: API (create, list, detail, assign, transition), company scoping, role permissions, tests.
+- [ ] Step 5: walk a demo job from Pending to Delivered.
 
 ## Phase checklist
 
