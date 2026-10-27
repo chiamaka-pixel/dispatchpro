@@ -1,4 +1,5 @@
 import pytest
+from apps.accounts.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -56,3 +57,14 @@ def test_users_of_a_deactivated_company_are_refused(login, make_user, company_a)
     company_a.save()
     response = login(admin_a).get("/api/v1/users/")
     assert response.status_code == 403
+
+
+def test_user_email_saved_in_lowercase(db, company_a):
+    user = User.objects.create_user(
+        email="UPPERCASE@Example.COM",
+        password="test-pass-12345",
+        full_name="Test User",
+        role="dispatcher",
+        company=company_a,
+    )
+    assert user.email == user.email.lower()

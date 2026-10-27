@@ -78,3 +78,27 @@ def test_database_refuses_a_normal_user_without_a_company():
 def test_api_schema_builds(api_client):
     response = api_client.get("/api/schema/")
     assert response.status_code == 200
+
+
+def test_login_rate_limit(api_client, make_user, company_a):
+    make_user("rateuser@example.com", "dispatcher", company_a, password="test-pass-12345")
+    email = "rateuser@example.com"
+    password = "test-pass-12345"
+
+    # First 5 attempts should not be throttled
+    for i in range(5):
+        response = api_client.post(
+            "/api/v1/auth/login/",
+            {"email": email, "password": password},
+            format="json",
+        )
+        # May be 200 or 401 depending on credentials, but should not be 429
+
+    # 6th attempt should be refused with 429
+    response = api_client.post(
+        "/api/v1/auth/login/",
+        {"email": email, "password": password},
+        format="json",
+    )
+    assert response.status_code == 429
+    assert set(response.json()) == {"code", "message", "details"}

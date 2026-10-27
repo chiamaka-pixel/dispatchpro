@@ -1,3 +1,4 @@
+from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework import viewsets
 from rest_framework.generics import RetrieveAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -7,6 +8,7 @@ from apps.companies.tenancy import CompanyScopedMixin
 from .models import User
 from .permissions import IsAdmin
 from .serializers import UserSerializer
+from .throttling import LoginRateThrottle
 
 
 class MeView(RetrieveAPIView):
@@ -17,6 +19,12 @@ class MeView(RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class LoginView(TokenObtainPairView):
+    """Login endpoint with rate limiting: 5 attempts per minute per IP."""
+
+    throttle_classes = [LoginRateThrottle]
 
 
 class UserViewSet(CompanyScopedMixin, viewsets.ReadOnlyModelViewSet):
