@@ -99,6 +99,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-27: OpenCode added login rate limiting (5/min per IP) and lowercase emails for new users. Reviewed with `git diff` and `pytest` (17 passed). Committed. Known problem: the limit is per IP, to fix before deployment.
 - 2026-10-27: Phase 2B, Steps 5 and 6 done. Login works with httpOnly cookies set by Next.js route handlers. Role redirect, guard and log out tested in the browser. Added `loading.tsx` for `/dispatch` and `/driver`. Next: automatic token renewal.
 - 2026-10-24: Phase 2B, Step 5 part 3 piece 1b done. Login failed because the email was compared exactly (users stored with capitals). Fixed with an `__iexact` lookup in `UserManager.get_by_natural_key`, plus a test. 15 tests pass. Login works in the browser.
 - 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written and saved. Lesson: the browser showed the OLD page because the new code was not saved into the file. Always check the file on disk with `Select-String` before testing. Next: browser test (piece 1b).
@@ -127,7 +128,10 @@ Figma: link is under Decisions made.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
 - `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
 - VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
-- Emails are not saved in lowercase when a user is created. If two users had emails that differ only by capitals, login would crash for that email. Later: save emails in lowercase and add a case-insensitive unique rule, with a test.
+- Emails are saved in lowercase for NEW users (since 2026-10-27, done by OpenCode, reviewed by Julia). Old users keep their capitals, and login ignores capitals. Later: add a case-insensitive unique rule after checking for duplicates.
 - The `CurrentUser` type in `lib/server/session.ts` is hand-written. Replace it with generated API types later (AGENTS.md).
 - Log out deletes the cookies but does not cancel the refresh token on the backend. Add refresh-token blacklisting later.
 - A customer account cannot log in to the web app yet (`no_access_area`).
+- BEFORE DEPLOYMENT: the login rate limit (5 per minute) is counted per IP (`REMOTE_ADDR`, in `apps/accounts/throttling.py`). Behind the Next.js front desk and on the host, all users share one IP, so they would share one limit. Fix: count per email plus the real client IP (pass `X-Forwarded-For` from the front desk and set `NUM_PROXIES`), with a test.
+- The throttle counter is shared between tests. Add an autouse fixture in `conftest.py` that clears the cache before each test.
+- The login page does not show a friendly message for HTTP 429 (too many attempts) yet. Added in Step 7.
