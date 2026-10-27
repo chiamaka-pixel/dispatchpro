@@ -18,6 +18,25 @@ def test_login_returns_tokens(api_client, make_user, company_a):
     assert "refresh" in response.json()
 
 
+def test_login_ignores_capitals_in_the_email(api_client, make_user, company_a):
+    make_user("Amaka@Company.Com", "dispatcher", company_a, password="test-pass-12345")
+    response = api_client.post(
+        "/api/v1/auth/login/",
+        {"email": "amaka@company.com", "password": "test-pass-12345"},
+        format="json",
+    )
+    assert response.status_code == 200
+    assert "access" in response.json()
+
+    response = api_client.post(
+        "/api/v1/auth/login/",
+        {"email": "AMAKA@COMPANY.COM", "password": "test-pass-12345"},
+        format="json",
+    )
+    assert response.status_code == 200
+    assert "access" in response.json()
+
+
 def test_login_with_wrong_password_is_refused(api_client, make_user, company_a):
     make_user("amaka@example.com", "dispatcher", company_a)
     response = api_client.post(

@@ -1,6 +1,6 @@
 # PROGRESS.md: DispatchPro handoff file
 
-Last updated: 2026-10-23. Owner: Julia.
+Last updated: 2026-10-27. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it after every finished step.
 
@@ -11,9 +11,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 ## Current status
 
 - Current phase: **Phase 2B: login page in the Next.js frontend**
-- Current step: **Phase 2B, Step 5, part 3, piece 1b: test the login form in the browser**
-- Last checkpoint passed: piece 1 code is saved in `frontend/app/login/page.tsx` (checked on disk: it has `ApiError`, and the old "The form is valid" text is gone). `npx tsc --noEmit` and `npm run lint` pass. NOT yet tested in the browser.
-- Not sure yet: whether the `page.tsx` change is committed and pushed. Run `git status` to see the real state.
+- Current step: **Phase 2B, Step 5, part 3, piece 2: clear, friendly error messages**
+- Last checkpoint passed: piece 1b done (2026-10-24). Login works in the browser with a lowercase email. Bug found and fixed: Django compared emails exactly, but the demo users are stored with capitals. Fix: `get_by_natural_key` in `apps/accounts/models.py` now uses `email__iexact`. New test in `test_auth.py`. `pytest`: 15 passed. `makemigrations --check`: no changes. Julia tested it herself in the browser.
 
 ## Phase 2 steps (backend)
 
@@ -34,12 +33,13 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers (pinned to v5), @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
 - [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules (`lib/schemas/auth.ts`), validated form. Tested in the browser. Committed as e89adb0.
 - [ ] Step 5: Connect the form to the server.
-  - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` exists and is ignored by Git (checked 2026-10-23, contents never shown). NOT yet confirmed: that `npm run dev` was restarted after `.env.local` was made.
-  - [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass. Committed and pushed.
+ - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` exists and is ignored by Git (checked 2026-10-23, contents never shown).Confirmed 2026-10-24: login works in the browser, so the frontend reads .env.local. `npm run dev` was restarted after `.env.local` was made.
+- [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass. Committed and pushed.
   - [x] Part 2b: backend login contract verified: field `email`, default SimpleJWT view, returns `access` and `refresh`. api.ts matches.
   - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
-    - [x] Piece 1: `onSubmit` calls `login()`. Red message on error, green message on success. Tokens are NOT kept yet.
-    - [ ] Piece 1b: test in the browser. The backend must run (`python manage.py runserver` in `backend`). Restart `npm run dev` first, because `.env.local` is read only at start. Test a wrong password, then the right one. Julia types the password herself and never shares it.
+  - [x] Piece 1: `onSubmit` calls `login()`. Red message on error, green message on success. Tokens are NOT kept yet.
+  - [x] Piece 1b: browser test passed (2026-10-24). Right password shows the green message. Wrong password shows the server's red message ("No active account found with the given credentials"). Login now ignores capitals in the email.
+
     - [ ] Piece 2: clear messages. First check what the server really sends for a wrong password (the standard `code` and `message`, or SimpleJWT's default `detail`). `apiFetch` reads `message`, so it may need a small fix.
     - [ ] Piece 3: add a `me()` function to `lib/api.ts`. Call `/auth/me/` with the access token to get the role.
     - [ ] Piece 4: redirect by role.
@@ -99,6 +99,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-24: Phase 2B, Step 5 part 3 piece 1b done. Login failed because the email was compared exactly (users stored with capitals). Fixed with an `__iexact` lookup in `UserManager.get_by_natural_key`, plus a test. 15 tests pass. Login works in the browser.
 - 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written and saved. Lesson: the browser showed the OLD page because the new code was not saved into the file. Always check the file on disk with `Select-String` before testing. Next: browser test (piece 1b).
 - 2026-10-23: Phase 2B, Step 5 part 2 done: api.ts was in `lib/schemas/` by mistake and was moved to `lib/api.ts`. Type check and lint pass. `.env.local` exists and is git-ignored. Backend login contract verified (email in, access and refresh out).
 - 2026-10-23: Phase 2B, Step 4 done: login form validates in the browser. Committed as e89adb0.
@@ -125,3 +126,4 @@ Figma: link is under Decisions made.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
 - `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
 - VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
+- Emails are not saved in lowercase when a user is created. If two users had emails that differ only by capitals, login would crash for that email. Later: save emails in lowercase and add a case-insensitive unique rule, with a test.

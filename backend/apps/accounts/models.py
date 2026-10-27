@@ -11,6 +11,11 @@ class UserManager(BaseUserManager):
 
     use_in_migrations = True
 
+    def get_by_natural_key(self, email):
+        # Login must work whether the user types the email with
+        # capitals or not. iexact means "ignore letter size".
+        return self.get(**{f"{self.model.USERNAME_FIELD}__iexact": email})
+
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError("A user must have an email address.")
