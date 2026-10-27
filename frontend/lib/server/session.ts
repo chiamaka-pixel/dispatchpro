@@ -1,0 +1,42 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { apiFetch } from "../api";
+import { homePathForRole, type Role } from "../roles";
+import { ACCESS_COOKIE } from "./cookies";
+
+// What /auth/me/ returns (see backend UserSerializer).
+// Hand-written for now. Replace with generated API types later.
+export type CurrentUser = {
+  id: string | number;
+  email: string;
+  full_name: string;
+  phone: string;
+  role: Role;
+  company: { name: string } | null;
+};
+
+// Returns the signed-in user, or null if nobody is signed in.
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const cookieStore = await cookies();
+  const access = cookieStore.get(ACCESS_COOKIE)?.value;
+  if (!access) return null;
+
+  try {
+    return await apiFetch<CurrentUser>("/auth/me/", { token: access });
+  } catch {
+    // Expired or invalid token, or the backend is off.
+    return null;
+  }
+}
+
+// Use at the top of a protected page.
+// No user: go to /login. Wrong role: go to that role's own area.
+export async function requireUser(allowed?: Role[]): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (allowed && !allowed.includes(user.role)) {
+    redirect(homePathForRole(user.role) ?? "/login");
+  }
+  return user;
+}

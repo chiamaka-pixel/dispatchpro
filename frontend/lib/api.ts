@@ -1,4 +1,4 @@
-// The one place that talks to the DispatchPro backend.
+// The one place that talks to a backend.
 // Pages and components never call fetch directly (see ARCHITECTURE.md).
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -30,13 +30,16 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   token?: string;
+  // Default is the Django API address. Use "" to call our own Next.js server.
+  baseUrl?: string;
 };
 
 export async function apiFetch<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  if (!API_URL) {
+  const baseUrl = options.baseUrl ?? API_URL;
+  if (baseUrl === undefined) {
     throw new ApiError(
       0,
       "config_error",
@@ -50,7 +53,7 @@ export async function apiFetch<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       method: options.method ?? "GET",
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -85,11 +88,25 @@ export async function apiFetch<T>(
   return data as T;
 }
 
+// What Django returns for a login. Used only on the server.
 export type LoginTokens = { access: string; refresh: string };
 
-export function login(email: string, password: string): Promise<LoginTokens> {
-  return apiFetch<LoginTokens>("/auth/login/", {
+// What our own Next.js "front desk" returns to the browser.
+export type LoginResult = { role: string; redirectTo: string };
+
+// The browser talks to our Next.js server, never to Django directly.
+// The tokens stay in httpOnly cookies that JavaScript cannot read.
+export function login(email: string, password: string): Promise<LoginResult> {
+  return apiFetch<LoginResult>("/api/session/login", {
     method: "POST",
     body: { email, password },
+    baseUrl: "",
+  });
+}
+
+export function logout(): Promise<{ ok: boolean }> {
+  return apiFetch<{ ok: boolean }>("/api/session/logout", {
+    method: "POST",
+    baseUrl: "",
   });
 }

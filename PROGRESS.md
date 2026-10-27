@@ -9,10 +9,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-
 - Current phase: **Phase 2B: login page in the Next.js frontend**
-- Current step: **Phase 2B, Step 5, part 3, piece 2: clear, friendly error messages**
-- Last checkpoint passed: piece 1b done (2026-10-24). Login works in the browser with a lowercase email. Bug found and fixed: Django compared emails exactly, but the demo users are stored with capitals. Fix: `get_by_natural_key` in `apps/accounts/models.py` now uses `email__iexact`. New test in `test_auth.py`. `pytest`: 15 passed. `makemigrations --check`: no changes. Julia tested it herself in the browser.
+- Current step: **Phase 2B, Step 7: automatic renewal of the access token**
+- Last checkpoint passed: secure login works (2026-10-27). Cookies are httpOnly, role redirect and log out work, `loading.tsx` files added because `cacheComponents` is on. `npx tsc --noEmit` and `npm run lint` passed before the loading files; run them again.
 
 ## Phase 2 steps (backend)
 
@@ -32,19 +31,18 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
 - [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers (pinned to v5), @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
 - [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules (`lib/schemas/auth.ts`), validated form. Tested in the browser. Committed as e89adb0.
-- [ ] Step 5: Connect the form to the server.
+- [x] Step 5: Connect the form to the server. Done 2026-10-27.
  - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` exists and is ignored by Git (checked 2026-10-23, contents never shown).Confirmed 2026-10-24: login works in the browser, so the frontend reads .env.local. `npm run dev` was restarted after `.env.local` was made.
 - [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass. Committed and pushed.
   - [x] Part 2b: backend login contract verified: field `email`, default SimpleJWT view, returns `access` and `refresh`. api.ts matches.
-  - [ ] Part 3: use `login()` in `app/login/page.tsx`, show clear errors (wrong password, server unreachable), call /auth/me/, redirect by role.
+    - [x] Part 3: login form works with secure cookies, friendly errors, and redirect by role. Done 2026-10-27.
   - [x] Piece 1: `onSubmit` calls `login()`. Red message on error, green message on success. Tokens are NOT kept yet.
   - [x] Piece 1b: browser test passed (2026-10-24). Right password shows the green message. Wrong password shows the server's red message ("No active account found with the given credentials"). Login now ignores capitals in the email.
 
-    - [ ] Piece 2: clear messages. First check what the server really sends for a wrong password (the standard `code` and `message`, or SimpleJWT's default `detail`). `apiFetch` reads `message`, so it may need a small fix.
-    - [ ] Piece 3: add a `me()` function to `lib/api.ts`. Call `/auth/me/` with the access token to get the role.
-    - [ ] Piece 4: redirect by role.
-- [ ] Step 6: Decide where to keep the tokens (safety decision) and add log out.
-
+   - [x] Piece 2: friendly messages (2026-10-27). The server sends `{code, message, details}`. `friendlyLoginError` in `app/login/page.tsx` shows: "Wrong email or password. Please try again." for `authentication_failed`, "Cannot reach the server..." for `network_error`, and a general message for anything else. Tested in the browser.
+      - [x] Piece 3: `getCurrentUser()` and `requireUser()` in `lib/server/session.ts` call `/auth/me/` with the access cookie. (Written there, not in `lib/api.ts`.)
+    - [x] Piece 4: redirect by role. The login route returns `redirectTo` from `lib/roles.ts` (admin and dispatcher to `/dispatch`, driver to `/driver`). A customer is refused with `no_access_area` because there is no customer area yet. Placeholder pages `app/dispatch/page.tsx` and `app/driver/page.tsx` check the role. Tested 2026-10-27: login, log out, guard without login, and wrong role all work.  - - [x] Step 6: Tokens are kept in httpOnly cookies (`dp_access` 30 minutes, `dp_refresh` 7 days), set by Next.js route handlers `app/api/session/login` and `app/api/session/logout`. Log out button in `components/logout-button.tsx`. Checked: `document.cookie` does not show the tokens.
+- [ ] Step 7: Automatic renewal of the access token with the refresh cookie (today the person must log in again after 30 minutes).
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
@@ -75,6 +73,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - shadcn/ui is NOT installed on purpose. `shadcn init` rewrites `globals.css` and could overwrite our tokens, so for now `Button` and `FormField` are small hand-written components in `frontend/components/ui/`. Revisit before building the data table and dialogs.
 - Frontend imports use relative paths (the `@/` alias was not confirmed).
 - The API client lives at `frontend/lib/api.ts`. The `lib/schemas/` folder is only for Zod form rules.
+- Token storage decision (2026-10-27, chosen by Julia): keep tokens in httpOnly cookies set by Next.js route handlers (`app/api/session/...`). Not localStorage. The access token lasts 30 minutes, so refresh with the refresh token is a separate step.
+- Placeholder areas use plain folders `app/dispatch` and `app/driver` for now, not route groups. Each protected page has a `loading.tsx` because `next.config.ts` has `cacheComponents: true` (pages that read cookies need a waiting sign, or Next.js warns "Blocking Route").
 
 ## Open questions
 
@@ -99,6 +99,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-10-27: Phase 2B, Steps 5 and 6 done. Login works with httpOnly cookies set by Next.js route handlers. Role redirect, guard and log out tested in the browser. Added `loading.tsx` for `/dispatch` and `/driver`. Next: automatic token renewal.
 - 2026-10-24: Phase 2B, Step 5 part 3 piece 1b done. Login failed because the email was compared exactly (users stored with capitals). Fixed with an `__iexact` lookup in `UserManager.get_by_natural_key`, plus a test. 15 tests pass. Login works in the browser.
 - 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written and saved. Lesson: the browser showed the OLD page because the new code was not saved into the file. Always check the file on disk with `Select-String` before testing. Next: browser test (piece 1b).
 - 2026-10-23: Phase 2B, Step 5 part 2 done: api.ts was in `lib/schemas/` by mistake and was moved to `lib/api.ts`. Type check and lint pass. `.env.local` exists and is git-ignored. Backend login contract verified (email in, access and refresh out).
@@ -127,3 +128,6 @@ Figma: link is under Decisions made.
 - `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
 - VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
 - Emails are not saved in lowercase when a user is created. If two users had emails that differ only by capitals, login would crash for that email. Later: save emails in lowercase and add a case-insensitive unique rule, with a test.
+- The `CurrentUser` type in `lib/server/session.ts` is hand-written. Replace it with generated API types later (AGENTS.md).
+- Log out deletes the cookies but does not cancel the refresh token on the backend. Add refresh-token blacklisting later.
+- A customer account cannot log in to the web app yet (`no_access_area`).

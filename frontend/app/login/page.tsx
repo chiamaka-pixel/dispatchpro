@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -9,7 +10,30 @@ import { FormField } from "../../components/ui/form-field";
 import { ApiError, login } from "../../lib/api";
 import { loginSchema, type LoginValues } from "../../lib/schemas/auth";
 
+// Turns a server problem into kind words for the person using the app.
+// We show the same message for a wrong email and a wrong password, so
+// nobody can find out which emails have accounts.
+function friendlyLoginError(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.code === "authentication_failed") {
+      return "Wrong email or password. Please try again.";
+    }
+    if (error.code === "network_error") {
+      return "Cannot reach the server. Check your internet and try again.";
+    }
+    if (error.code === "no_access_area") {
+      return error.message;
+    }
+    if (error.code === "config_error") {
+      // This one is for you, the developer. It names the missing setting.
+      return error.message;
+    }
+  }
+  return "Something went wrong. Please try again.";
+}
+
 export default function LoginPage() {
+  const router = useRouter();
   const [loggedIn, setLoggedIn] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -28,15 +52,12 @@ export default function LoginPage() {
     setLoggedIn(false);
 
     try {
-      await login(values.email, values.password);
-      // We do not keep the tokens yet. Step 6 decides where to keep them safely.
+      const result = await login(values.email, values.password);
       setLoggedIn(true);
+      // The server tells us which area this person's role opens.
+      router.push(result.redirectTo);
     } catch (error) {
-      if (error instanceof ApiError) {
-        setServerError(error.message);
-      } else {
-        setServerError("Something went wrong. Please try again.");
-      }
+      setServerError(friendlyLoginError(error));
     }
   }
 
@@ -78,7 +99,7 @@ export default function LoginPage() {
 
         {loggedIn && (
           <p role="status" className="mt-4 text-sm text-success">
-            The server accepted your email and password.
+            Signed in. Opening your page...
           </p>
         )}
       </div>
