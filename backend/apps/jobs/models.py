@@ -175,3 +175,49 @@ class JobEvent(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Job events can never be deleted.")
+    
+
+class FailedDelivery(models.Model):
+    """Why a delivery attempt failed. One row per failed attempt."""
+
+    class Reason(models.TextChoices):
+        CUSTOMER_UNAVAILABLE = "customer_unavailable", "Customer unavailable"
+        WRONG_ADDRESS = "wrong_address", "Wrong address"
+        CUSTOMER_REFUSED = "customer_refused", "Customer refused"
+        PHONE_UNREACHABLE = "phone_unreachable", "Phone unreachable"
+        VEHICLE_BREAKDOWN = "vehicle_breakdown", "Vehicle breakdown"
+        PACKAGE_DAMAGED = "package_damaged", "Package damaged"
+        OTHER = "other", "Other"
+
+    job = models.ForeignKey(
+        DeliveryJob,
+        on_delete=models.PROTECT,
+        related_name="failed_deliveries",
+    )
+    event = models.OneToOneField(
+        JobEvent,
+        on_delete=models.PROTECT,
+        related_name="failed_delivery",
+    )
+    attempt_number = models.PositiveSmallIntegerField()
+    reason = models.CharField(max_length=30, choices=Reason.choices)
+    notes = models.TextField(blank=True)
+    recorded_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.PROTECT,
+        related_name="recorded_failures",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            # "Other" is not a reason by itself. Someone must explain.
+            models.CheckConstraint(
+                condition=~models.Q(reason="other") | ~models.Q(notes=""),
+                name="failure_other_needs_notes",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.job} failed: {self.reason}"

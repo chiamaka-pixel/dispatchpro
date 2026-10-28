@@ -10,8 +10,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 3: jobs and the status workflow**
-- Current step: **Phase 3, Step 3: the workflow table and `change_status()`**
-- Last checkpoint passed: Steps 1 and 2 done (2026-10-28). `fleet` and `jobs` apps migrated. 28 tests pass.
+- Current step: **Phase 3, Step 4: the jobs API (create, list, detail, assign, transition, driver's own jobs)**
+- Last checkpoint passed: Step 3 done (2026-10-28). 141 tests pass. `jobs 0002` applied.
 
 ## Phase 2 steps (backend)
 
@@ -48,7 +48,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Step 1: `fleet` app with `DriverProfile` (the user must be a driver of the same company). 3 tests. Migration `fleet 0001`.
 - [x] Step 2: `jobs` app with `DeliveryJob` (random tracking code `DP-XXXXXX`, database rules for weight, driver and creator in the same company) and `JobEvent` (append-only ledger). Read-only in the Django admin. 8 tests. Migration `jobs 0001`. 28 tests pass in total (2026-10-28).
-- [ ] Step 3: workflow table, `change_status()`, `create_job()`, `FailedDelivery`.
+ - [x] Step 3: `workflow.py` (the one table of allowed moves, mirrors PRD section 5), `services.py` with `create_job()` and `change_status()` (locks the job, checks the move and the person, writes the event, updates driver availability), and the `FailedDelivery` model (migration `jobs 0002`). 141 tests pass in total (2026-10-28). Decisions: admin can do everything a dispatcher can; only people of the job's own company can touch it; a driver who is off duty cannot be assigned; a driver becomes "on job" at pick-up and "available" again when nothing is in their hands; `change_status()` has one extra input, `driver`, used only when assigning., `change_status()`, `create_job()`, `FailedDelivery`.
 - [ ] Step 4: API (create, list, detail, assign, transition), company scoping, role permissions, tests.
 - [ ] Step 5: walk a demo job from Pending to Delivered.
 
@@ -148,3 +148,4 @@ Figma: link is under Decisions made.
 - The renewal failure path (a fake or expired refresh cookie) was not tested in the browser. Test A (renewal works) passed.
 - If the backend is off when a page loads, the person is sent through the renewal route and may end up on the login page.
 - The refresh token is not rotated or cancelled on the backend yet (same as the log out problem above).
+- ARCHITECTURE.md is out of date on `DeliveryJob`: `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` are left out on purpose (Phases 7, 4 and 9). `change_status()` also has a `driver` input. Update the document before Phase 4.
