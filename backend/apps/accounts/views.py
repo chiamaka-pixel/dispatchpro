@@ -8,8 +8,7 @@ from apps.companies.tenancy import CompanyScopedMixin
 from .models import User
 from .permissions import IsAdmin
 from .serializers import UserSerializer
-from .throttling import LoginRateThrottle
-
+from .throttling import LoginEmailThrottle, LoginIpThrottle
 
 class MeView(RetrieveAPIView):
     """Returns the signed-in user and their company."""
@@ -22,9 +21,9 @@ class MeView(RetrieveAPIView):
 
 
 class LoginView(TokenObtainPairView):
-    """Login endpoint with rate limiting: 5 attempts per minute per IP."""
+    """Login endpoint. Limited per email (5 a minute) and loosely per address."""
 
-    throttle_classes = [LoginRateThrottle]
+    throttle_classes = [LoginEmailThrottle, LoginIpThrottle]
 
 
 class UserViewSet(CompanyScopedMixin, viewsets.ReadOnlyModelViewSet):

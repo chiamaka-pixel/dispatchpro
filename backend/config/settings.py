@@ -153,6 +153,7 @@ REST_FRAMEWORK = {
        "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
        "DEFAULT_THROTTLE_RATES": {
            "login": "5/min",
+           "login_ip": "60/min",
        },
     }
 

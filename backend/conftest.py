@@ -43,3 +43,12 @@ def login(api_client):
         return api_client
 
     return _login
+
+
+@pytest.fixture(autouse=True)
+def clear_throttle_cache():
+    # The login counters live in memory. Without this, one test's tries
+    # count against the next test.
+    from django.core.cache import cache
+
+    cache.clear()

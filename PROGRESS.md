@@ -9,8 +9,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Phase 3: jobs and the status workflow**
-- Current step: **Phase 3, Step 4: the jobs API (create, list, detail, assign, transition, driver's own jobs)**
+- Current phase: **Pre-deployment fixes, then first deployment (staging)**
+- Current step: **Deployment preparation: production settings, requirements.txt, then staging on Render and Neon**
 - Last checkpoint passed: Step 3 done (2026-10-28). 141 tests pass. `jobs 0002` applied.
 
 ## Phase 2 steps (backend)
@@ -50,7 +50,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 2: `jobs` app with `DeliveryJob` (random tracking code `DP-XXXXXX`, database rules for weight, driver and creator in the same company) and `JobEvent` (append-only ledger). Read-only in the Django admin. 8 tests. Migration `jobs 0001`. 28 tests pass in total (2026-10-28).
  - [x] Step 3: `workflow.py` (the one table of allowed moves, mirrors PRD section 5), `services.py` with `create_job()` and `change_status()` (locks the job, checks the move and the person, writes the event, updates driver availability), and the `FailedDelivery` model (migration `jobs 0002`). 141 tests pass in total (2026-10-28). Decisions: admin can do everything a dispatcher can; only people of the job's own company can touch it; a driver who is off duty cannot be assigned; a driver becomes "on job" at pick-up and "available" again when nothing is in their hands; `change_status()` has one extra input, `driver`, used only when assigning., `change_status()`, `create_job()`, `FailedDelivery`.
 - [x] Step 4: jobs API: `GET, POST /jobs/`, `GET /jobs/{id}/` (with timeline), `POST /jobs/{id}/assign/`, `POST /jobs/{id}/transition/`, `GET /driver/jobs/`. Company scoping on every query, a driver sees only their own jobs, another company's job gives 404, errors use the standard shape (409 illegal move, 403 wrong person, 400 missing driver or reason). Tests pass (date).
-- [ ] Step 5: walk a demo job from Pending to Delivered.
+- [x] Step 5: `python manage.py seed_demo --company-slug <slug> --driver-email <email>` adds a demo driver and 3 demo jobs (pending, assigned, in transit) through `create_job` and `change_status`. Only works when DEBUG is on, adds only, never deletes. Checked in the admin: jobs, 5 events on one job, driver shows on_job, admin refuses edits. PHASE 3 DONE (date).
 
 ## Phase checklist
 
@@ -59,7 +59,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] 1B Frontend skeleton
 - [x] Figma wireframes (dispatcher board, driver job view, job detail)
 - [x] 2 Auth, roles, companies (backend and frontend login done, 2026-10-27)
-- [ ] 3 Jobs and status workflow
+- [x] 3 Jobs and status workflow
 - [ ] First deployment (staging)
 - [ ] 4 Drivers and vehicles
 - [ ] 5 Dispatcher dashboard
@@ -134,7 +134,6 @@ Figma: link is under Decisions made.
 - Prompt shows `(.venv)` but the guide made `backend\venv`. Check which one is active. Add `.venv/` to the root `.gitignore`.
 - Figma PNG exports are not yet in `docs/design/`.
 - `POST /api/v1/users/` (create staff) is not built yet. For now, staff are created in the Django admin.
-- No rate limiting on login yet (ARCHITECTURE.md section 10 asks for it). Add before the first deployment.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
 - `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
 - VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
@@ -151,3 +150,5 @@ Figma: link is under Decisions made.
 - ARCHITECTURE.md is out of date on `DeliveryJob`: `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` are left out on purpose (Phases 7, 4 and 9). `change_status()` also has a `driver` input. Update the document before Phase 4.
 - Job create does not yet check phone format (+234 / 0801...). Add a Nigerian phone validator before the pilot.
 - No `driver` filter on the job list yet, and no `GET /drivers/` endpoint (Phase 4). Until then, driver ids come from the Django admin.
+- Login limit (fixed 2026-10-28): counted per email (5 a minute) plus a loose 60 a minute per address. STILL TO DO before real users: Django still sees the front desk's address, not the visitor's. When we deploy, pass the real visitor address in `X-Forwarded-For` and set `NUM_PROXIES` to match the host's proxy chain, with a test.
+- Refresh tokens are not blacklisted on logout (a stolen refresh token works until it expires after 7 days). Decide before real users.
