@@ -49,7 +49,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 1: `fleet` app with `DriverProfile` (the user must be a driver of the same company). 3 tests. Migration `fleet 0001`.
 - [x] Step 2: `jobs` app with `DeliveryJob` (random tracking code `DP-XXXXXX`, database rules for weight, driver and creator in the same company) and `JobEvent` (append-only ledger). Read-only in the Django admin. 8 tests. Migration `jobs 0001`. 28 tests pass in total (2026-10-28).
  - [x] Step 3: `workflow.py` (the one table of allowed moves, mirrors PRD section 5), `services.py` with `create_job()` and `change_status()` (locks the job, checks the move and the person, writes the event, updates driver availability), and the `FailedDelivery` model (migration `jobs 0002`). 141 tests pass in total (2026-10-28). Decisions: admin can do everything a dispatcher can; only people of the job's own company can touch it; a driver who is off duty cannot be assigned; a driver becomes "on job" at pick-up and "available" again when nothing is in their hands; `change_status()` has one extra input, `driver`, used only when assigning., `change_status()`, `create_job()`, `FailedDelivery`.
-- [ ] Step 4: API (create, list, detail, assign, transition), company scoping, role permissions, tests.
+- [x] Step 4: jobs API: `GET, POST /jobs/`, `GET /jobs/{id}/` (with timeline), `POST /jobs/{id}/assign/`, `POST /jobs/{id}/transition/`, `GET /driver/jobs/`. Company scoping on every query, a driver sees only their own jobs, another company's job gives 404, errors use the standard shape (409 illegal move, 403 wrong person, 400 missing driver or reason). Tests pass (date).
 - [ ] Step 5: walk a demo job from Pending to Delivered.
 
 ## Phase checklist
@@ -149,3 +149,5 @@ Figma: link is under Decisions made.
 - If the backend is off when a page loads, the person is sent through the renewal route and may end up on the login page.
 - The refresh token is not rotated or cancelled on the backend yet (same as the log out problem above).
 - ARCHITECTURE.md is out of date on `DeliveryJob`: `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` are left out on purpose (Phases 7, 4 and 9). `change_status()` also has a `driver` input. Update the document before Phase 4.
+- Job create does not yet check phone format (+234 / 0801...). Add a Nigerian phone validator before the pilot.
+- No `driver` filter on the job list yet, and no `GET /drivers/` endpoint (Phase 4). Until then, driver ids come from the Django admin.
