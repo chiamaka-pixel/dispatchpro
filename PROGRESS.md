@@ -9,8 +9,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Pre-deployment fixes, then first deployment (staging)**
-- Current step: **Deployment preparation: production settings, requirements.txt, then staging on Render and Neon**
+- Current phase: **Phase 5: dispatcher dashboard (frontend), with the small backend pieces it needs**
+- Current step: **Phase 5, Step 1: look at the Figma wireframes and plan the screens**
 - Last checkpoint passed: Step 3 done (2026-10-28). 141 tests pass. `jobs 0002` applied.
 
 ## Phase 2 steps (backend)
@@ -60,7 +60,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Figma wireframes (dispatcher board, driver job view, job detail)
 - [x] 2 Auth, roles, companies (backend and frontend login done, 2026-10-27)
 - [x] 3 Jobs and status workflow
-- [ ] First deployment (staging)
+- [x] First deployment (staging)
 - [ ] 4 Drivers and vehicles
 - [ ] 5 Dispatcher dashboard
 - [ ] 6 Driver mobile view
@@ -69,6 +69,13 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [ ] 9 Maps and customer tracking
 - [ ] 10 Notifications, hardening, real-time
 
+## Deployment steps (staging)
+
+- [x] Step 1: settings read `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` and `USE_HTTPS` from the environment (the old DB_* values still work on the laptop). Added gunicorn, whitenoise, dj-database-url. `requirements.txt` saved with `Out-File -Encoding ascii` (plain `>` in PowerShell makes a file pip cannot read). 160 tests pass.
+- [x] Step 2: Neon project `dispatchpro-staging`, region AWS Frankfurt, direct (non-pooled) connection. Checked from the laptop with `showmigrations` (all boxes empty, as expected). The connection string is saved only in a private place, NEVER in Git, chat or any file in the project. Render must use the same region (Frankfurt).
+- [ ] Step 3: Render backend.
+- [x] Step 4: ran `migrate` against Neon from the laptop by setting DATABASE_URL in that terminal only, then clearing it (a running `runserver` keeps the old value, so close the window). Created the online superuser (password typed by Julia, never shared) and, in the online admin, a staging company, a dispatcher and a driver. Local and online are two separate databases. Online API check: /api/v1/auth/me/ returns our standard not_authenticated error. Address: https://dispatchpro-api-zgvp.onrender.com
+- [x] Step 5: Vercel project from `frontend` (Root Directory `frontend`), one variable `NEXT_PUBLIC_API_URL` = the Render address + `/api/v1`. `npm run lint` and `npm run build` pass. Address: https://dispatchpro-one.vercel.app . Tested on a laptop browser: wrong password message, online dispatcher and driver sign in and land on their pages. NOT tested on a phone yet (do it in Phase 6).
 ## Decisions made
 
 - Multi-tenant from day one (Company model).
@@ -152,3 +159,8 @@ Figma: link is under Decisions made.
 - No `driver` filter on the job list yet, and no `GET /drivers/` endpoint (Phase 4). Until then, driver ids come from the Django admin.
 - Login limit (fixed 2026-10-28): counted per email (5 a minute) plus a loose 60 a minute per address. STILL TO DO before real users: Django still sees the front desk's address, not the visitor's. When we deploy, pass the real visitor address in `X-Forwarded-For` and set `NUM_PROXIES` to match the host's proxy chain, with a test.
 - Refresh tokens are not blacklisted on logout (a stolen refresh token works until it expires after 7 days). Decide before real users.
+- The login counters live in the memory of one server process. That works with 1 gunicorn worker (staging). With more workers or servers, move the counters to a shared cache (database cache or Redis) before real traffic.
+- Neon free tier puts the database to sleep when idle; the first request after a pause is slower. Fine for staging, not for a paying company.
+- Vercel's free Hobby plan is for personal, non-commercial use. Move to a paid plan (or another host) before the pilot company depends on the site. Same for Render (free tier sleeps and has no shell) and Neon.
+- Staging has a very small data set (one company, one dispatcher, one driver). The `seed_demo` command works against Neon only when DEBUG is on, so use the online admin for staging data.
+- Phone test of the login and the driver page is still to do.
