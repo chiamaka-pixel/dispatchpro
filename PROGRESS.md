@@ -10,7 +10,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 5: dispatcher dashboard**
-- Current step: Phase 5, Step 4: proxy route so the browser can fetch jobs without seeing a token
+- Current step: Phase 5, Step 5a: job board data layer, stat cards and table
 - Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -57,8 +57,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 1 (backend): `GET /drivers/` (name, phone, availability, active_jobs; own company only, active users only), job list filters `driver`, `created_from`, `created_to`, `search` (Lagos dates), and `GET /jobs/summary/` (total, in_transit, delivered_today, failed_today). Tests pass (date).
 - [x] Step 2: `lib/status.ts` (the nine statuses, labels, `isJobStatus`), `components/ui/status-badge.tsx` (`StatusBadge`: icon + label + colour, unknown status shown neutral) and the `--status-*` colours in `globals.css`. Contrast checked: all 9 pairs pass 4.5:1 on the card surface (lowest: failed 4.9). Temporary preview of all 9 badges on the `/dispatch` placeholder page (Step 5 replaces it). `tsc` and lint pass.
 - [x] Step 3: `app/dispatch/layout.tsx` (Suspense + `DispatchShell`), `components/dispatch/` (`dispatch-shell` with the role guard, `sidebar-nav` showing only Jobs, `tracking-search` sending to `/dispatch?search=`). `getCurrentUser` now uses React `cache` so the backend is asked once per page load. `dispatch/page.tsx` and `loading.tsx` rewritten to fit the frame. tsc and lint pass; checked in the browser (date).
-- [ ] Step 4: proxy route so the browser can fetch jobs without seeing a token.
-- [ ] Step 5: jobs board (stat cards, filters, table, refresh every 15 s).
+- [x] Step 4: the pipe `/api/backend/[...path]` (`app/api/backend/[...path]/route.ts`, `lib/server/backend.ts`). Allow-list jobs, drivers, driver; GET and POST only; JSON-only POST; safe path pieces; adds the token on the server; on 401 renews once with the refresh cookie and retries. Checked in the browser console: summary returns real numbers, `/users/` is refused with not_found (date). Renewal inside the pipe is NOT yet tested.
+- [ ] Step 5: jobs board. 5a (cards, table, 15-second refresh, loading/empty/error states): code written, check in browser. 5b (filters status/driver/date, search from the top bar, page buttons, URL state): not started.
 - [ ] Step 6: create job form.
 - [ ] Step 7: job detail with timeline (only the allowed buttons).
 - [ ] Step 8: assign, unassign, cancel with confirm dialogs.
@@ -104,6 +104,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Token storage decision (2026-10-27, chosen by Julia): keep tokens in httpOnly cookies set by Next.js route handlers (`app/api/session/...`). Not localStorage. The access token lasts 30 minutes, so refresh with the refresh token is a separate step.
 - Placeholder areas use plain folders `app/dispatch` and `app/driver` for now, not route groups. Each protected page has a `loading.tsx` because `next.config.ts` has `cacheComponents: true` (pages that read cookies need a waiting sign, or Next.js warns "Blocking Route").
 - Screens show ONLY the actions the workflow allows for the job's status (for example no Cancel or Reassign once a job is In transit). Fee, vehicle and map are hidden until their phases (7, 4, 9); no fake numbers on screen. The Figma wireframe shows Cancel and Reassign on an In transit job; that was only sample data and is not the rule.
+- The browser never talks to Django. Client-side data (job board polling) goes through our own pipe `/api/backend/...`, which adds the token on the server. ARCHITECTURE.md section 9 should mention this.
+
 
 ## Open questions
 
@@ -180,3 +182,5 @@ Figma: link is under Decisions made.
 - Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row in Step 5.
 - The sidebar is hidden below tablet width (md) and there is no drawer or phone navigation for dispatchers yet. Dispatcher screens are desktop first; add a drawer before dispatchers use tablets.
 - The sidebar lists only Jobs. Drivers, Vehicles, Reports and Settings (admin only) are added when their pages exist.
+- The browser never talks to Django. Client-side data (job board polling) goes through our own pipe `/api/backend/...`, which adds the token on the server. ARCHITECTURE.md section 9 should mention this.
+- `lib/types/jobs.ts` is hand-written. Replace it with types generated from the API schema (`drf-spectacular`) before the screens multiply.

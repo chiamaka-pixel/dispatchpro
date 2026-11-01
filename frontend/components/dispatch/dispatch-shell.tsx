@@ -1,3 +1,4 @@
+import { Providers } from "../providers";
 import type { ReactNode } from "react";
 
 import { requireUser } from "../../lib/server/session";
@@ -37,7 +38,9 @@ export async function DispatchShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-6">{children}</main>
+                <main className="flex-1 p-6">
+          <Providers>{children}</Providers>
+        </main>
       </div>
     </div>
   );
