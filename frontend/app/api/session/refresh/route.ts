@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { apiFetch } from "../../../../lib/api";
+import { ApiError, apiFetch } from "../../../../lib/api";
 import {
   REFRESH_COOKIE,
   clearAuthCookies,
@@ -10,6 +10,9 @@ import {
 // Only these pages may be opened after a renewal.
 // This stops "open redirect" tricks with our link.
 const ALLOWED_NEXT = ["/dispatch", "/driver"];
+
+// Only a clear "no" from the backend means the person is really signed out.
+const CLEAR_NO = [400, 401, 403];
 
 export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("next") ?? "";
@@ -37,7 +40,12 @@ export async function GET(request: NextRequest) {
     // Django may send a new refresh token too. Keep it if it does.
     setAuthCookies(response, tokens.access, tokens.refresh);
     return response;
-  } catch {
-    return toLogin();
+  } catch (error) {
+    if (error instanceof ApiError && CLEAR_NO.includes(error.status)) {
+      return toLogin();
+    }
+    // The backend is off, waking up, or broken. The person is still signed
+    // in, so we keep their cookies and say so on a calm page.
+    return NextResponse.redirect(new URL("/unavailable", request.url));
   }
 }
