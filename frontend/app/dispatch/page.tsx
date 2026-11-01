@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { JobBoard } from "../../components/dispatch/job-board";
 import { requireUser } from "../../lib/server/session";
 
@@ -9,7 +11,9 @@ export default async function DispatchPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-text">Jobs</h1>
-      <JobBoard />
+      <Suspense fallback={null}>
+        <JobBoard />
+      </Suspense>
     </div>
   );
 }

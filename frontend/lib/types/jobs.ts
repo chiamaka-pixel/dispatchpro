@@ -40,3 +40,12 @@ export type JobSummary = {
   delivered_today: number;
   failed_today: number;
 };
+
+
+export type Driver = {
+  id: number;
+  full_name: string;
+  phone: string;
+  availability: string;
+  active_jobs: number;
+};

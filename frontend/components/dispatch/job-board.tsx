@@ -1,14 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo } from "react";
 
-import { useJobSummary, useJobs } from "../../hooks/use-jobs";
+import { useDrivers, useJobSummary, useJobs } from "../../hooks/use-jobs";
 import { ApiError } from "../../lib/api";
+import {
+  hasActiveFilters,
+  readFilters,
+  toApiQuery,
+  toUrlQuery,
+  type JobFilters,
+} from "../../lib/job-filters";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import { StatCard } from "../ui/stat-card";
+import { JobFilterBar } from "./job-filter-bar";
 import { JobsTable } from "./jobs-table";
+import { Pagination } from "./pagination";
 
 function TableSkeleton() {
   return (
@@ -22,8 +31,30 @@ function TableSkeleton() {
 
 export function JobBoard() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // The filters live in the address bar, so a reload or a shared link keeps them.
+  const urlQuery = searchParams.toString();
+  const filters = useMemo(
+    () => readFilters(new URLSearchParams(urlQuery)),
+    [urlQuery],
+  );
+
   const summary = useJobSummary();
-  const jobs = useJobs("");
+  const jobs = useJobs(toApiQuery(filters));
+  const drivers = useDrivers();
+
+  function go(next: JobFilters) {
+    const query = toUrlQuery(next);
+    router.replace(query ? `/dispatch?${query}` : "/dispatch", {
+      scroll: false,
+    });
+  }
+
+  // Changing a filter always goes back to page 1.
+  function change(patch: Partial<JobFilters>) {
+    go({ ...filters, page: 1, ...patch });
+  }
 
   // If the sign-in is gone for good, go back to the login page.
   const signedOut = [summary.error, jobs.error].some(
@@ -32,6 +63,22 @@ export function JobBoard() {
   useEffect(() => {
     if (signedOut) router.replace("/login");
   }, [signedOut, router]);
+
+  // A page number past the last page (for example after jobs were removed
+  // by a filter): go back to page 1.
+  const pageGone =
+    jobs.error instanceof ApiError &&
+    jobs.error.status === 404 &&
+    filters.page > 1;
+  useEffect(() => {
+    if (!pageGone) return;
+    const params = new URLSearchParams(urlQuery);
+    params.delete("page");
+    const query = params.toString();
+    router.replace(query ? `/dispatch?${query}` : "/dispatch", {
+      scroll: false,
+    });
+  }, [pageGone, urlQuery, router]);
 
   return (
     <div className="space-y-6">
@@ -70,11 +117,37 @@ export function JobBoard() {
           )}
         </div>
 
+        <JobFilterBar
+          filters={filters}
+          drivers={drivers.data?.results ?? []}
+          onChange={change}
+          onClear={() => go({ ...filters, status: "", driver: "", date: "all", search: "", page: 1 })}
+        />
+
         {jobs.data ? (
           jobs.data.results.length === 0 ? (
-            <EmptyState message="No jobs yet." />
+            <EmptyState
+              message={
+                hasActiveFilters(filters)
+                  ? "No jobs match these filters."
+                  : "No jobs yet."
+              }
+            />
           ) : (
-            <JobsTable jobs={jobs.data.results} />
+            <>
+              <div
+                className={
+                  jobs.isPlaceholderData ? "opacity-60 transition-opacity" : ""
+                }
+              >
+                <JobsTable jobs={jobs.data.results} />
+              </div>
+              <Pagination
+                page={filters.page}
+                total={jobs.data.count}
+                onPage={(page) => go({ ...filters, page })}
+              />
+            </>
           )
         ) : jobs.isError ? (
           <div className="px-6 py-10 text-center">

@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import type { Job, JobSummary, Page } from "./types/jobs";
+import type { Driver, Job, JobSummary, Page } from "./types/jobs";
 
 // baseUrl "" means: ask our own Next.js server, which adds the token.
 const OWN_SERVER = { baseUrl: "" };
@@ -11,4 +11,9 @@ export function fetchJobs(query: string): Promise<Page<Job>> {
 
 export function fetchJobSummary(): Promise<JobSummary> {
   return apiFetch<JobSummary>("/api/backend/jobs/summary/", OWN_SERVER);
+}
+
+// First page only (25 drivers). Enough for now; see Known problems.
+export function fetchDrivers(): Promise<Page<Driver>> {
+  return apiFetch<Page<Driver>>("/api/backend/drivers/", OWN_SERVER);
 }

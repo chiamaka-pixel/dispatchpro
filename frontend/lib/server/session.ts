@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { apiFetch } from "../api";
+import { ApiError, apiFetch } from "../api";
 import { homePathForRole, type Role } from "../roles";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "./cookies";
 
@@ -28,9 +28,11 @@ export const getCurrentUser = cache(
 
     try {
       return await apiFetch<CurrentUser>("/auth/me/", { token: access });
-    } catch {
-      // Expired or invalid token, or the backend is off.
-      return null;
+    } catch (error) {
+      // A rejected token means "not signed in". Anything else (backend off,
+      // waking up, a 500) is an outage: we must NOT sign the person out.
+      if (error instanceof ApiError && error.status === 401) return null;
+      throw error;
     }
   },
 );

@@ -10,7 +10,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 5: dispatcher dashboard**
-- Current step: Phase 5, Step 5a: job board data layer, stat cards and table
+- Current step: Phase 5, Step 6: create job form (New job button)
 - Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -58,7 +58,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 2: `lib/status.ts` (the nine statuses, labels, `isJobStatus`), `components/ui/status-badge.tsx` (`StatusBadge`: icon + label + colour, unknown status shown neutral) and the `--status-*` colours in `globals.css`. Contrast checked: all 9 pairs pass 4.5:1 on the card surface (lowest: failed 4.9). Temporary preview of all 9 badges on the `/dispatch` placeholder page (Step 5 replaces it). `tsc` and lint pass.
 - [x] Step 3: `app/dispatch/layout.tsx` (Suspense + `DispatchShell`), `components/dispatch/` (`dispatch-shell` with the role guard, `sidebar-nav` showing only Jobs, `tracking-search` sending to `/dispatch?search=`). `getCurrentUser` now uses React `cache` so the backend is asked once per page load. `dispatch/page.tsx` and `loading.tsx` rewritten to fit the frame. tsc and lint pass; checked in the browser (date).
 - [x] Step 4: the pipe `/api/backend/[...path]` (`app/api/backend/[...path]/route.ts`, `lib/server/backend.ts`). Allow-list jobs, drivers, driver; GET and POST only; JSON-only POST; safe path pieces; adds the token on the server; on 401 renews once with the refresh cookie and retries. Checked in the browser console: summary returns real numbers, `/users/` is refused with not_found (date). Renewal inside the pipe is NOT yet tested.
-- [ ] Step 5: jobs board. 5a (cards, table, 15-second refresh, loading/empty/error states): code written, check in browser. 5b (filters status/driver/date, search from the top bar, page buttons, URL state): not started.
+- [x] Step 5: jobs board. 5a: stat cards, table, 15-second refresh, loading/empty/error states, outage handling (backend off no longer signs the person out). 5b: filters (status, driver, date; date defaults to All time so an old Pending job never disappears), search from the top bar, page buttons, state kept in the address bar (`lib/job-filters.ts`, `job-filter-bar.tsx`, `pagination.tsx`). Checked in the browser (date). Page buttons NOT tested (needs more than 25 jobs). STILL TO FIX: `app/api/session/refresh/route.ts` clears cookies on an outage.
 - [ ] Step 6: create job form.
 - [ ] Step 7: job detail with timeline (only the allowed buttons).
 - [ ] Step 8: assign, unassign, cancel with confirm dialogs.
@@ -184,3 +184,6 @@ Figma: link is under Decisions made.
 - The sidebar lists only Jobs. Drivers, Vehicles, Reports and Settings (admin only) are added when their pages exist.
 - The browser never talks to Django. Client-side data (job board polling) goes through our own pipe `/api/backend/...`, which adds the token on the server. ARCHITECTURE.md section 9 should mention this.
 - `lib/types/jobs.ts` is hand-written. Replace it with types generated from the API schema (`drf-spectacular`) before the screens multiply.
+- Outage handling: the pipe and `getCurrentUser` now keep the person signed in when the backend is unreachable. `/api/session/refresh` still clears cookies in that case (fix next).
+- The driver filter lists only the first 25 drivers (one page). Replace with a search box or load all pages when a company has more.
+- Pagination is untested until a company has more than 25 jobs. Test with generated jobs before the pilot.

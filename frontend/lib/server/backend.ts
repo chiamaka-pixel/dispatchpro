@@ -42,20 +42,31 @@ export async function callBackend(
   }
 }
 
-// Asks Django for a new access token. Returns null if the refresh token is
-// no longer good.
+export type RefreshResult =
+  | { kind: "ok"; access: string }
+  | { kind: "rejected" } // the refresh token is no longer good: sign out
+  | { kind: "unavailable" }; // the backend could not be reached: stay signed in
+
+// Asks Django for a new access token.
 export async function refreshAccessToken(
   refresh: string,
-): Promise<string | null> {
+): Promise<RefreshResult> {
   const reply = await callBackend("/auth/refresh/", {
     method: "POST",
     body: JSON.stringify({ refresh }),
   });
-  if (reply.status !== 200) return null;
-  try {
-    const data = JSON.parse(reply.body) as { access?: string };
-    return data.access ?? null;
-  } catch {
-    return null;
+
+  if (reply.status === 200) {
+    try {
+      const data = JSON.parse(reply.body) as { access?: string };
+      if (data.access) return { kind: "ok", access: data.access };
+    } catch {
+      // fall through
+    }
+    return { kind: "rejected" };
   }
+  if (reply.status === 400 || reply.status === 401) {
+    return { kind: "rejected" };
+  }
+  return { kind: "unavailable" };
 }
