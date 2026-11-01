@@ -1,3 +1,5 @@
+import { StatusBadge } from "../../components/ui/status-badge";
+import { JOB_STATUSES } from "../../lib/status";
 import { LogoutButton } from "../../components/logout-button";
 import { requireUser } from "../../lib/server/session";
 
@@ -16,6 +18,11 @@ export default async function DispatchPage() {
           Placeholder page. The job board will be built here in Phase 5.
         </p>
         <div className="mt-6">
+                <div className="mt-6 flex flex-wrap gap-2">
+        {JOB_STATUSES.map((status) => (
+          <StatusBadge key={status} status={status} />
+        ))}
+      </div>
           <LogoutButton />
         </div>
       </div>

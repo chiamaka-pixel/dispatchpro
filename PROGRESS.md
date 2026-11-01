@@ -55,7 +55,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 ## Phase 5 steps (dispatcher dashboard)
 
 - [x] Step 1 (backend): `GET /drivers/` (name, phone, availability, active_jobs; own company only, active users only), job list filters `driver`, `created_from`, `created_to`, `search` (Lagos dates), and `GET /jobs/summary/` (total, in_transit, delivered_today, failed_today). Tests pass (date).
-- [ ] Step 2: status colours and `StatusBadge` (colours from DESIGN_SYSTEM v2, section 2.2).
+- [x] Step 2: `lib/status.ts` (the nine statuses, labels, `isJobStatus`), `components/ui/status-badge.tsx` (`StatusBadge`: icon + label + colour, unknown status shown neutral) and the `--status-*` colours in `globals.css`. Contrast checked: all 9 pairs pass 4.5:1 on the card surface (lowest: failed 4.9). Temporary preview of all 9 badges on the `/dispatch` placeholder page (Step 5 replaces it). `tsc` and lint pass.
 - [ ] Step 3: dispatcher layout (sidebar, top bar, role guard).
 - [ ] Step 4: proxy route so the browser can fetch jobs without seeing a token.
 - [ ] Step 5: jobs board (stat cards, filters, table, refresh every 15 s).
@@ -177,3 +177,4 @@ Figma: link is under Decisions made.
 - Vercel's free Hobby plan is for personal, non-commercial use. Move to a paid plan (or another host) before the pilot company depends on the site. Same for Render (free tier sleeps and has no shell) and Neon.
 - Staging has a very small data set (one company, one dispatcher, one driver). The `seed_demo` command works against Neon only when DEBUG is on, so use the online admin for staging data.
 - Phone test of the login and the driver page is still to do.
+- Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row in Step 5.

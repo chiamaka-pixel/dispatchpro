@@ -58,3 +58,25 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Job status colours (DESIGN_SYSTEM.md section 2.2). Used only by StatusBadge. */
+:root {
+  --status-pending-fg: #d4d4d8;
+  --status-pending-bg: #27272a;
+  --status-assigned-fg: #c4b5fd;
+  --status-assigned-bg: rgb(196 181 253 / 0.15);
+  --status-accepted-fg: #e879f9;
+  --status-accepted-bg: rgb(232 121 249 / 0.15);
+  --status-picked-up-fg: #f472b6;
+  --status-picked-up-bg: rgb(244 114 182 / 0.15);
+  --status-in-transit-fg: #2dd4bf;
+  --status-in-transit-bg: rgb(45 212 191 / 0.15);
+  --status-delivered-fg: #22c55e;
+  --status-delivered-bg: rgb(34 197 94 / 0.15);
+  --status-failed-fg: #f87171;
+  --status-failed-bg: rgb(248 113 113 / 0.15);
+  --status-returned-fg: #fb923c;
+  --status-returned-bg: rgb(251 146 60 / 0.15);
+  --status-cancelled-fg: #a1a1aa;
+  --status-cancelled-bg: #27272a;
+}
