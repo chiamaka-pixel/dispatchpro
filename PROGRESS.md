@@ -1,6 +1,6 @@
 # PROGRESS.md: DispatchPro handoff file
 
-Last updated: 2026-10-27. Owner: Julia.
+Last updated: 2026-11-01. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it after every finished step.
 
@@ -10,7 +10,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 5: dispatcher dashboard**
-- Current step: **Phase 5, Step 2: status colours and StatusBadge**
+- Current step: Phase 5, Step 4: proxy route so the browser can fetch jobs without seeing a token
 - Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -56,7 +56,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Step 1 (backend): `GET /drivers/` (name, phone, availability, active_jobs; own company only, active users only), job list filters `driver`, `created_from`, `created_to`, `search` (Lagos dates), and `GET /jobs/summary/` (total, in_transit, delivered_today, failed_today). Tests pass (date).
 - [x] Step 2: `lib/status.ts` (the nine statuses, labels, `isJobStatus`), `components/ui/status-badge.tsx` (`StatusBadge`: icon + label + colour, unknown status shown neutral) and the `--status-*` colours in `globals.css`. Contrast checked: all 9 pairs pass 4.5:1 on the card surface (lowest: failed 4.9). Temporary preview of all 9 badges on the `/dispatch` placeholder page (Step 5 replaces it). `tsc` and lint pass.
-- [ ] Step 3: dispatcher layout (sidebar, top bar, role guard).
+- [x] Step 3: `app/dispatch/layout.tsx` (Suspense + `DispatchShell`), `components/dispatch/` (`dispatch-shell` with the role guard, `sidebar-nav` showing only Jobs, `tracking-search` sending to `/dispatch?search=`). `getCurrentUser` now uses React `cache` so the backend is asked once per page load. `dispatch/page.tsx` and `loading.tsx` rewritten to fit the frame. tsc and lint pass; checked in the browser (date).
 - [ ] Step 4: proxy route so the browser can fetch jobs without seeing a token.
 - [ ] Step 5: jobs board (stat cards, filters, table, refresh every 15 s).
 - [ ] Step 6: create job form.
@@ -178,3 +178,5 @@ Figma: link is under Decisions made.
 - Staging has a very small data set (one company, one dispatcher, one driver). The `seed_demo` command works against Neon only when DEBUG is on, so use the online admin for staging data.
 - Phone test of the login and the driver page is still to do.
 - Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row in Step 5.
+- The sidebar is hidden below tablet width (md) and there is no drawer or phone navigation for dispatchers yet. Dispatcher screens are desktop first; add a drawer before dispatchers use tablets.
+- The sidebar lists only Jobs. Drivers, Vehicles, Reports and Settings (admin only) are added when their pages exist.

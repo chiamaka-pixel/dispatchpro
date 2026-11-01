@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { apiFetch } from "../api";
 import { homePathForRole, type Role } from "../roles";
@@ -17,18 +18,22 @@ export type CurrentUser = {
 };
 
 // Returns the signed-in user, or null if nobody is signed in.
-export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const cookieStore = await cookies();
-  const access = cookieStore.get(ACCESS_COOKIE)?.value;
-  if (!access) return null;
+// `cache` means that within one page load the backend is asked only once,
+// even if the layout and the page both call this.
+export const getCurrentUser = cache(
+  async (): Promise<CurrentUser | null> => {
+    const cookieStore = await cookies();
+    const access = cookieStore.get(ACCESS_COOKIE)?.value;
+    if (!access) return null;
 
-  try {
-    return await apiFetch<CurrentUser>("/auth/me/", { token: access });
-  } catch {
-    // Expired or invalid token, or the backend is off.
-    return null;
-  }
-}
+    try {
+      return await apiFetch<CurrentUser>("/auth/me/", { token: access });
+    } catch {
+      // Expired or invalid token, or the backend is off.
+      return null;
+    }
+  },
+);
 
 // Use at the top of a protected page. `returnTo` is the page's own address.
 // No user: try to renew the login, or go to /login.
