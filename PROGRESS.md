@@ -9,9 +9,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Phase 5: dispatcher dashboard (frontend), with the small backend pieces it needs**
-- Current step: **Phase 5, Step 1: look at the Figma wireframes and plan the screens**
-- Last checkpoint passed: Step 3 done (2026-10-28). 141 tests pass. `jobs 0002` applied.
+- Current phase: **Phase 5: dispatcher dashboard**
+- Current step: **Phase 5, Step 2: status colours and StatusBadge**
+- Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
 
@@ -52,6 +52,18 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 4: jobs API: `GET, POST /jobs/`, `GET /jobs/{id}/` (with timeline), `POST /jobs/{id}/assign/`, `POST /jobs/{id}/transition/`, `GET /driver/jobs/`. Company scoping on every query, a driver sees only their own jobs, another company's job gives 404, errors use the standard shape (409 illegal move, 403 wrong person, 400 missing driver or reason). Tests pass (date).
 - [x] Step 5: `python manage.py seed_demo --company-slug <slug> --driver-email <email>` adds a demo driver and 3 demo jobs (pending, assigned, in transit) through `create_job` and `change_status`. Only works when DEBUG is on, adds only, never deletes. Checked in the admin: jobs, 5 events on one job, driver shows on_job, admin refuses edits. PHASE 3 DONE (date).
 
+## Phase 5 steps (dispatcher dashboard)
+
+- [x] Step 1 (backend): `GET /drivers/` (name, phone, availability, active_jobs; own company only, active users only), job list filters `driver`, `created_from`, `created_to`, `search` (Lagos dates), and `GET /jobs/summary/` (total, in_transit, delivered_today, failed_today). Tests pass (date).
+- [ ] Step 2: status colours and `StatusBadge` (colours from DESIGN_SYSTEM v2, section 2.2).
+- [ ] Step 3: dispatcher layout (sidebar, top bar, role guard).
+- [ ] Step 4: proxy route so the browser can fetch jobs without seeing a token.
+- [ ] Step 5: jobs board (stat cards, filters, table, refresh every 15 s).
+- [ ] Step 6: create job form.
+- [ ] Step 7: job detail with timeline (only the allowed buttons).
+- [ ] Step 8: assign, unassign, cancel with confirm dialogs.
+- [ ] Step 9: test on staging.
+
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
@@ -91,6 +103,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - The API client lives at `frontend/lib/api.ts`. The `lib/schemas/` folder is only for Zod form rules.
 - Token storage decision (2026-10-27, chosen by Julia): keep tokens in httpOnly cookies set by Next.js route handlers (`app/api/session/...`). Not localStorage. The access token lasts 30 minutes, so refresh with the refresh token is a separate step.
 - Placeholder areas use plain folders `app/dispatch` and `app/driver` for now, not route groups. Each protected page has a `loading.tsx` because `next.config.ts` has `cacheComponents: true` (pages that read cookies need a waiting sign, or Next.js warns "Blocking Route").
+- Screens show ONLY the actions the workflow allows for the job's status (for example no Cancel or Reassign once a job is In transit). Fee, vehicle and map are hidden until their phases (7, 4, 9); no fake numbers on screen. The Figma wireframe shows Cancel and Reassign on an In transit job; that was only sample data and is not the rule.
 
 ## Open questions
 
