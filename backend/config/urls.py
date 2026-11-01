@@ -14,4 +14,5 @@ urlpatterns = [
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("api/v1/", include(router.urls)),
     path("api/v1/", include("apps.jobs.urls")),
+    path("api/v1/", include("apps.fleet.urls")),
 ]

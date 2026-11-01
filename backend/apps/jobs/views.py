@@ -1,4 +1,5 @@
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch, Q
+from django.utils import timezone
 from rest_framework import generics, mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -8,7 +9,8 @@ from apps.accounts.permissions import IsAdminOrDispatcher, IsDriver
 from apps.companies.tenancy import CompanyScopedMixin
 from apps.fleet.models import DriverProfile
 
-from .models import DeliveryJob, JobEvent
+from .filters import JobFilter
+from .models import DeliveryJob, FailedDelivery, JobEvent
 from .serializers import (
     AssignSerializer,
     JobCreateSerializer,
@@ -46,7 +48,7 @@ class JobViewSet(
     queryset = DeliveryJob.objects.select_related("driver__user").order_by(
         "-created_at"
     )
-    filterset_fields = ("status", "tracking_code")
+    filterset_class = JobFilter
 
     def get_permissions(self):
         if self.action in ("retrieve", "transition"):
@@ -88,6 +90,26 @@ class JobViewSet(
         except WorkflowError as error:
             return workflow_error_response(error)
         return Response(JobDetailSerializer(job).data, status=201)
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        """The four numbers for the cards at the top of the job board."""
+        today = timezone.localdate()
+        numbers = self.get_queryset().aggregate(
+            total=Count("id"),
+            in_transit=Count("id", filter=Q(status=DeliveryJob.Status.IN_TRANSIT)),
+            delivered_today=Count(
+                "id",
+                filter=Q(
+                    status=DeliveryJob.Status.DELIVERED, delivered_at__date=today
+                ),
+            ),
+        )
+        # Failures recorded today, even if the job was started again since.
+        numbers["failed_today"] = FailedDelivery.objects.filter(
+            job__company_id=request.user.company_id, created_at__date=today
+        ).count()
+        return Response(numbers)
 
     @action(detail=True, methods=["post"])
     def assign(self, request, pk=None):
