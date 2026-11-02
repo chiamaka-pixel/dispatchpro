@@ -10,7 +10,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 5: dispatcher dashboard**
-- Current step: Phase 5, Step 6: create job form (New job button)
+- Current step: Phase 5, Step 7: job detail page with timeline (only the allowed actions)
 - Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -59,7 +59,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 3: `app/dispatch/layout.tsx` (Suspense + `DispatchShell`), `components/dispatch/` (`dispatch-shell` with the role guard, `sidebar-nav` showing only Jobs, `tracking-search` sending to `/dispatch?search=`). `getCurrentUser` now uses React `cache` so the backend is asked once per page load. `dispatch/page.tsx` and `loading.tsx` rewritten to fit the frame. tsc and lint pass; checked in the browser (date).
 - [x] Step 4: the pipe `/api/backend/[...path]` (`app/api/backend/[...path]/route.ts`, `lib/server/backend.ts`). Allow-list jobs, drivers, driver; GET and POST only; JSON-only POST; safe path pieces; adds the token on the server; on 401 renews once with the refresh cookie and retries. Checked in the browser console: summary returns real numbers, `/users/` is refused with not_found (date). Renewal inside the pipe is NOT yet tested.
 - [x] Step 5: jobs board. 5a: stat cards, table, 15-second refresh, loading/empty/error states, outage handling (backend off no longer signs the person out). 5b: filters (status, driver, date; date defaults to All time so an old Pending job never disappears), search from the top bar, page buttons, state kept in the address bar (`lib/job-filters.ts`, `job-filter-bar.tsx`, `pagination.tsx`). Checked in the browser (date). Page buttons NOT tested (needs more than 25 jobs). STILL TO FIX: Outage fix finished: `app/api/session/refresh/route.ts` signs out only on a clear 400/401/403 and otherwise sends the person to `/unavailable` with the cookies kept (checked in the browser, date).
-- [ ] Step 6: create job form.
+- [x] Step 6: "New job" form at `/dispatch/jobs/new` (`components/dispatch/new-job-form.tsx`, `lib/schemas/job.ts`, `lib/phone.ts`, `createJob` and `useCreateJob`). First version written by OpenCode, then reviewed and rewritten (it forgot `method: "POST"`, used a wrong loading flag, rejected an empty optional distance, made the required description optional, and accepted only 08... numbers). Phones are saved as +234XXXXXXXXXX. Server field errors show under the fields. Checked in the browser (date).
 - [ ] Step 7: job detail with timeline (only the allowed buttons).
 - [ ] Step 8: assign, unassign, cancel with confirm dialogs.
 - [ ] Step 9: test on staging.
@@ -105,7 +105,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Placeholder areas use plain folders `app/dispatch` and `app/driver` for now, not route groups. Each protected page has a `loading.tsx` because `next.config.ts` has `cacheComponents: true` (pages that read cookies need a waiting sign, or Next.js warns "Blocking Route").
 - Screens show ONLY the actions the workflow allows for the job's status (for example no Cancel or Reassign once a job is In transit). Fee, vehicle and map are hidden until their phases (7, 4, 9); no fake numbers on screen. The Figma wireframe shows Cancel and Reassign on an In transit job; that was only sample data and is not the rule.
 - The browser never talks to Django. Client-side data (job board polling) goes through our own pipe `/api/backend/...`, which adds the token on the server. ARCHITECTURE.md section 9 should mention this.
-
+- OpenCode may build self-contained pieces, but every change is reviewed line by line by Claude and tested by hand before commit. It never edits PROGRESS.md.
 
 ## Open questions
 
@@ -187,3 +187,5 @@ Figma: link is under Decisions made.
 - Outage handling is done in the pipe, `getCurrentUser` and `/api/session/refresh`: an unreachable backend never signs the person out. Not yet tested with a real sleeping Render server.
 - The driver filter lists only the first 25 drivers (one page). Replace with a search box or load all pages when a company has more.
 - Pagination is untested until a company has more than 25 jobs. Test with generated jobs before the pilot.
+- Phone numbers are checked only in the browser form. Add the same check in the backend serializer, so nothing can store a bad number through the API.
+- OpenCode (free model) made several real mistakes in Step 6 that `tsc` and lint did not catch, and its summary said everything passed. Always review its diff and test the feature by hand. Never trust "tsc passes" as proof.
