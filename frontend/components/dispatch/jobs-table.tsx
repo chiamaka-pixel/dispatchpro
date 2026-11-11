@@ -1,4 +1,5 @@
 import { formatDateTime } from "../../lib/format";
+import Link from "next/link";
 import type { Job } from "../../lib/types/jobs";
 import { StatusBadge } from "../ui/status-badge";
 
@@ -20,8 +21,13 @@ export function JobsTable({ jobs }: { jobs: Job[] }) {
         <tbody>
           {jobs.map((job) => (
             <tr key={job.id} className="border-t border-border">
-              <td className="px-6 py-4 font-semibold text-text">
-                {job.tracking_code}
+                            <td className="px-6 py-4 font-semibold">
+                <Link
+                  href={`/dispatch/jobs/${job.id}`}
+                  className="text-primary hover:underline"
+                >
+                  {job.tracking_code}
+                </Link>
               </td>
               <td className="max-w-md px-6 py-4 text-text">
                 <span className="block truncate">

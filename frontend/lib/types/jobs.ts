@@ -49,3 +49,17 @@ export type Driver = {
   availability: string;
   active_jobs: number;
 };
+
+export type JobEvent = {
+  id: number;
+  from_status: string | null;
+  to_status: string;
+  actor_name: string | null;
+  note: string;
+  failure_reason: string | null;
+  created_at: string;
+};
+
+export type JobDetail = Job & {
+  events: JobEvent[];
+};

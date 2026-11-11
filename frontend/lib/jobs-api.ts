@@ -1,6 +1,6 @@
 import { apiFetch } from "./api";
 import type { JobPayload } from "./schemas/job";
-import type { Driver, Job, JobSummary, Page } from "./types/jobs";
+import type { Driver, Job, JobDetail, JobSummary, Page } from "./types/jobs";
 
 // baseUrl "" means: ask our own Next.js server, which adds the token.
 const OWN_SERVER = { baseUrl: "" };
@@ -8,6 +8,10 @@ const OWN_SERVER = { baseUrl: "" };
 export function fetchJobs(query: string): Promise<Page<Job>> {
   const suffix = query ? `?${query}` : "";
   return apiFetch<Page<Job>>(`/api/backend/jobs/${suffix}`, OWN_SERVER);
+}
+
+export function fetchJob(id: number): Promise<JobDetail> {
+  return apiFetch<JobDetail>(`/api/backend/jobs/${id}/`, OWN_SERVER);
 }
 
 export function fetchJobSummary(): Promise<JobSummary> {

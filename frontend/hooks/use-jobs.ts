@@ -7,9 +7,11 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { ApiError } from "../lib/api";
 import {
   createJob,
   fetchDrivers,
+  fetchJob,
   fetchJobSummary,
   fetchJobs,
 } from "../lib/jobs-api";
@@ -34,6 +36,21 @@ export function useJobs(query: string) {
     refetchInterval: REFRESH_MS,
     // While a new filter loads, keep showing the old rows (dimmed).
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useJob(id: number) {
+  return useQuery({
+    queryKey: ["jobs", "detail", id],
+    queryFn: () => fetchJob(id),
+    refetchInterval: REFRESH_MS,
+    // Retry only when trying again can help (server trouble or no network).
+    // A 404 or 401 will not fix itself.
+    retry: (failureCount, error) =>
+      failureCount < 2 &&
+      (!(error instanceof ApiError) ||
+        error.status >= 500 ||
+        error.code === "network_error"),
   });
 }
 

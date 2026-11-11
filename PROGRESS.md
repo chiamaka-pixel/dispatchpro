@@ -1,6 +1,6 @@
 # PROGRESS.md: DispatchPro handoff file
 
-Last updated: 2026-11-01. Owner: Julia.
+Last updated: 2026-11-11. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it after every finished step.
 
@@ -60,7 +60,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 4: the pipe `/api/backend/[...path]` (`app/api/backend/[...path]/route.ts`, `lib/server/backend.ts`). Allow-list jobs, drivers, driver; GET and POST only; JSON-only POST; safe path pieces; adds the token on the server; on 401 renews once with the refresh cookie and retries. Checked in the browser console: summary returns real numbers, `/users/` is refused with not_found (date). Renewal inside the pipe is NOT yet tested.
 - [x] Step 5: jobs board. 5a: stat cards, table, 15-second refresh, loading/empty/error states, outage handling (backend off no longer signs the person out). 5b: filters (status, driver, date; date defaults to All time so an old Pending job never disappears), search from the top bar, page buttons, state kept in the address bar (`lib/job-filters.ts`, `job-filter-bar.tsx`, `pagination.tsx`). Checked in the browser (date). Page buttons NOT tested (needs more than 25 jobs). STILL TO FIX: Outage fix finished: `app/api/session/refresh/route.ts` signs out only on a clear 400/401/403 and otherwise sends the person to `/unavailable` with the cookies kept (checked in the browser, date).
 - [x] Step 6: "New job" form at `/dispatch/jobs/new` (`components/dispatch/new-job-form.tsx`, `lib/schemas/job.ts`, `lib/phone.ts`, `createJob` and `useCreateJob`). First version written by OpenCode, then reviewed and rewritten (it forgot `method: "POST"`, used a wrong loading flag, rejected an empty optional distance, made the required description optional, and accepted only 08... numbers). Phones are saved as +234XXXXXXXXXX. Server field errors show under the fields. Checked in the browser (date).
-- [ ] Step 7: job detail with timeline (only the allowed buttons).
+- [x] Step 7: job detail page at `/dispatch/jobs/[id]` (`components/dispatch/job-detail.tsx`, `fetchJob`, `useJob`, `JobEvent` and `JobDetail` types). Shows pickup, drop-off, package, driver and the status timeline. View only; buttons come in Step 8. Tracking codes on the board link to it. Unknown or non-numeric ids show "not found". Checked in the browser (11 Nov 2026).
 - [ ] Step 8: assign, unassign, cancel with confirm dialogs.
 - [ ] Step 9: test on staging.
 
