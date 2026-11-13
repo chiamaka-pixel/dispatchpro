@@ -6,7 +6,7 @@ import type { Driver, Job, JobDetail, JobSummary, Page } from "./types/jobs";
 const OWN_SERVER = { baseUrl: "" };
 
 export type AssignInput = { driver_id: number; note?: string };
-export type StatusInput = { to_status: "pending" | "cancelled"; note?: string };
+export type StatusInput = { to_status: "pending" | "cancelled" | "returned"; note?: string };
 
 export function fetchJobs(query: string): Promise<Page<Job>> {
   const suffix = query ? `?${query}` : "";

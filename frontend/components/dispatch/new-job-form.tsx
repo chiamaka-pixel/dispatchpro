@@ -30,7 +30,7 @@ function fieldErrorsFrom(details: unknown) {
   return found;
 }
 
-export function NewJobForm() {
+export function NewJobForm({ initialValues }: { initialValues?: JobFormValues }) {
   const router = useRouter();
   const create = useCreateJob();
   const [formError, setFormError] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export function NewJobForm() {
   } = useForm<JobFormValues>({
     resolver: zodResolver(jobSchema),
     mode: "onBlur",
-    defaultValues: {
+    defaultValues: initialValues ?? {
       pickup_address: "",
       pickup_contact_name: "",
       pickup_phone: "",

@@ -11,6 +11,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 ## Current status
 - Current phase: **Phase 5: dispatcher dashboard**
 - Current step: Phase 5, Step 8b: Retry and Mark returned for failed jobs; then Step 9: test on staging
+- [x] Step 8c: "Create a copy" button on cancelled jobs. Opens `/dispatch/jobs/new?copy=<id>`, which loads that job and fills the New job form (`components/dispatch/new-job-from-copy.tsx`). Only the delivery facts are copied; the old job stays cancelled and the new job gets its own tracking code. Checked in the browser (date).
 - Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -91,6 +92,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 5: Vercel project from `frontend` (Root Directory `frontend`), one variable `NEXT_PUBLIC_API_URL` = the Render address + `/api/v1`. `npm run lint` and `npm run build` pass. Address: https://dispatchpro-one.vercel.app . Tested on a laptop browser: wrong password message, online dispatcher and driver sign in and land on their pages. NOT tested on a phone yet (do it in Phase 6).
 ## Decisions made
 
+- Cancelled jobs are final (no reopen, no Retry, no Mark returned): they never left the sender. To redo one, use "Create a copy". Failed jobs get Retry and Mark returned. Decided 13 Nov 2026.
 - Multi-tenant from day one (Company model).
 - Stack: Next.js + TypeScript, Django + DRF, PostgreSQL (see ARCHITECTURE.md).
 - Do NOT run `python manage.py migrate` until the custom `accounts.User` is written and `AUTH_USER_MODEL` is set (done in Phase 2). Do not reset the database without asking Julia.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 
@@ -10,6 +11,7 @@ import {
 } from "../../hooks/use-jobs";
 import { ApiError } from "../../lib/api";
 import { allowedActions, type JobAction } from "../../lib/job-actions";
+import type { StatusInput } from "../../lib/jobs-api";
 import type { JobDetail } from "../../lib/types/jobs";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
@@ -18,6 +20,22 @@ const FIELD =
   "w-full rounded-md border border-border bg-bg px-3 py-2 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const BUTTON =
   "inline-flex min-h-11 items-center justify-center rounded-md px-4 text-base font-semibold transition-colors disabled:opacity-60";
+
+const STYLES = {
+  primary: `${BUTTON} bg-primary text-on-primary hover:bg-primary-hover`,
+  neutral: `${BUTTON} border border-border text-text hover:bg-accent-soft`,
+  danger: `${BUTTON} border border-danger text-danger hover:bg-accent-soft`,
+} as const;
+
+// The label and look of each button on the page.
+const BUTTONS: Record<JobAction, { label: string; style: keyof typeof STYLES }> =
+  {
+    assign: { label: "Assign driver", style: "primary" },
+    retry: { label: "Retry delivery", style: "primary" },
+    unassign: { label: "Unassign driver", style: "neutral" },
+    return: { label: "Mark returned", style: "neutral" },
+    cancel: { label: "Cancel job", style: "danger" },
+  };
 
 // null means "your session ended": the caller sends the person to login.
 function failureMessage(error: unknown): string | null {
@@ -146,20 +164,59 @@ function AssignForm({
   );
 }
 
-const STATUS_COPY = {
+// Everything except "assign" is a plain status change with an optional note.
+type StatusKind = Exclude<JobAction, "assign">;
+
+const STATUS_COPY: Record<
+  StatusKind,
+  {
+    title: string;
+    to: StatusInput["to_status"];
+    confirm: string;
+    busy: string;
+    danger: boolean;
+    question: (job: JobDetail) => string;
+  }
+> = {
   unassign: {
     title: "Unassign driver",
     to: "pending",
     confirm: "Unassign",
     busy: "Unassigning...",
+    danger: false,
+    question: (job) =>
+      `Take ${job.driver?.full_name ?? "the driver"} off ${job.tracking_code}? The job goes back to Pending, and you can assign another driver.`,
   },
   cancel: {
     title: "Cancel job",
     to: "cancelled",
     confirm: "Cancel job",
     busy: "Cancelling...",
+    danger: true,
+    question: (job) =>
+      `Cancel ${job.tracking_code}? A cancelled job cannot be started again.`,
   },
-} as const;
+  retry: {
+    title: "Retry delivery",
+    to: "pending",
+    confirm: "Retry delivery",
+    busy: "Retrying...",
+    danger: false,
+    question: (job) =>
+      `Try ${job.tracking_code} again? The job goes back to Pending, and you can assign a driver.`,
+  },
+  return: {
+    title: "Mark returned",
+    to: "returned",
+    confirm: "Mark returned",
+    busy: "Saving...",
+    danger: true,
+    question: (job) =>
+      `Mark ${job.tracking_code} as returned to the sender? The job ends, and this cannot be undone.`,
+  },
+};
+
+const STATUS_KINDS = Object.keys(STATUS_COPY) as StatusKind[];
 
 function StatusForm({
   job,
@@ -167,7 +224,7 @@ function StatusForm({
   onClose,
 }: {
   job: JobDetail;
-  kind: "unassign" | "cancel";
+  kind: StatusKind;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -195,11 +252,7 @@ function StatusForm({
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <p className="text-text-muted">
-        {kind === "unassign"
-          ? `Take ${job.driver?.full_name ?? "the driver"} off ${job.tracking_code}? The job goes back to Pending, and you can assign another driver.`
-          : `Cancel ${job.tracking_code}? A cancelled job cannot be started again.`}
-      </p>
+      <p className="text-text-muted">{copy.question(job)}</p>
       <NoteField value={note} onChange={setNote} />
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -207,11 +260,11 @@ function StatusForm({
         </p>
       )}
       <div className="flex items-center gap-3">
-        {kind === "cancel" ? (
+        {copy.danger ? (
           <button
             type="submit"
             disabled={change.isPending}
-            className={`${BUTTON} border border-danger text-danger hover:bg-accent-soft`}
+            className={STYLES.danger}
           >
             {change.isPending ? copy.busy : copy.confirm}
           </button>
@@ -235,39 +288,33 @@ function StatusForm({
 export function JobActions({ job }: { job: JobDetail }) {
   const [open, setOpen] = useState<JobAction | null>(null);
   const actions = allowedActions(job.status);
+  // A cancelled job is final. The way forward is a fresh job with the same details.
+  if (job.status === "cancelled") {
+    return (
+      <Link
+        href={`/dispatch/jobs/new?copy=${job.id}`}
+        className={STYLES.primary}
+      >
+        Create a copy
+      </Link>
+    );
+  }
   if (actions.length === 0) return null;
 
   const close = () => setOpen(null);
 
   return (
     <div className="flex flex-wrap gap-3">
-      {actions.includes("assign") && (
+      {actions.map((action) => (
         <button
+          key={action}
           type="button"
-          onClick={() => setOpen("assign")}
-          className={`${BUTTON} bg-primary text-on-primary hover:bg-primary-hover`}
+          onClick={() => setOpen(action)}
+          className={STYLES[BUTTONS[action].style]}
         >
-          Assign driver
+          {BUTTONS[action].label}
         </button>
-      )}
-      {actions.includes("unassign") && (
-        <button
-          type="button"
-          onClick={() => setOpen("unassign")}
-          className={`${BUTTON} border border-border text-text hover:bg-accent-soft`}
-        >
-          Unassign driver
-        </button>
-      )}
-      {actions.includes("cancel") && (
-        <button
-          type="button"
-          onClick={() => setOpen("cancel")}
-          className={`${BUTTON} border border-danger text-danger hover:bg-accent-soft`}
-        >
-          Cancel job
-        </button>
-      )}
+      ))}
 
       {/* The box content exists only while open, so it starts fresh each time. */}
       {actions.includes("assign") && (
@@ -275,28 +322,18 @@ export function JobActions({ job }: { job: JobDetail }) {
           {open === "assign" && <AssignForm job={job} onClose={close} />}
         </Modal>
       )}
-      {actions.includes("unassign") && (
+      {STATUS_KINDS.filter((kind) => actions.includes(kind)).map((kind) => (
         <Modal
-          open={open === "unassign"}
-          title={STATUS_COPY.unassign.title}
+          key={kind}
+          open={open === kind}
+          title={STATUS_COPY[kind].title}
           onClose={close}
         >
-          {open === "unassign" && (
-            <StatusForm job={job} kind="unassign" onClose={close} />
+          {open === kind && (
+            <StatusForm job={job} kind={kind} onClose={close} />
           )}
         </Modal>
-      )}
-      {actions.includes("cancel") && (
-        <Modal
-          open={open === "cancel"}
-          title={STATUS_COPY.cancel.title}
-          onClose={close}
-        >
-          {open === "cancel" && (
-            <StatusForm job={job} kind="cancel" onClose={close} />
-          )}
-        </Modal>
-      )}
+      ))}
     </div>
   );
 }
