@@ -9,6 +9,7 @@ import { formatDateTime } from "../../lib/format";
 import { STATUS_LABELS, isJobStatus } from "../../lib/status";
 import type { JobEvent } from "../../lib/types/jobs";
 import { StatusBadge } from "../ui/status-badge";
+import { JobActions } from "./job-actions";
 
 function statusLabel(status: string): string {
   return isJobStatus(status) ? STATUS_LABELS[status] : status;
@@ -127,7 +128,7 @@ export function JobDetail({ id }: { id: number }) {
         Created {formatDateTime(job.created_at)}
         {job.attempt_number > 1 ? ` · Attempt ${job.attempt_number}` : ""}
       </p>
-
+      <JobActions job={job} />
       <div className="grid gap-6 md:grid-cols-2">
         <Section title="Pickup">
           <dl className="space-y-3">

@@ -5,6 +5,9 @@ import type { Driver, Job, JobDetail, JobSummary, Page } from "./types/jobs";
 // baseUrl "" means: ask our own Next.js server, which adds the token.
 const OWN_SERVER = { baseUrl: "" };
 
+export type AssignInput = { driver_id: number; note?: string };
+export type StatusInput = { to_status: "pending" | "cancelled"; note?: string };
+
 export function fetchJobs(query: string): Promise<Page<Job>> {
   const suffix = query ? `?${query}` : "";
   return apiFetch<Page<Job>>(`/api/backend/jobs/${suffix}`, OWN_SERVER);
@@ -28,5 +31,25 @@ export function createJob(payload: JobPayload): Promise<Job> {
     ...OWN_SERVER,
     method: "POST",
     body: payload,
+  });
+}
+
+export function assignJob(id: number, input: AssignInput): Promise<JobDetail> {
+  return apiFetch<JobDetail>(`/api/backend/jobs/${id}/assign/`, {
+    ...OWN_SERVER,
+    method: "POST",
+    body: input,
+  });
+}
+
+// Unassign is "go back to pending". Cancel is "go to cancelled".
+export function changeJobStatus(
+  id: number,
+  input: StatusInput,
+): Promise<JobDetail> {
+  return apiFetch<JobDetail>(`/api/backend/jobs/${id}/transition/`, {
+    ...OWN_SERVER,
+    method: "POST",
+    body: input,
   });
 }

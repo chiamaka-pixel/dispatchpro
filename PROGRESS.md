@@ -10,7 +10,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 5: dispatcher dashboard**
-- Current step: Phase 5, Step 7: job detail page with timeline (only the allowed actions)
+- Current step: Phase 5, Step 8b: Retry and Mark returned for failed jobs; then Step 9: test on staging
 - Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -61,7 +61,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 5: jobs board. 5a: stat cards, table, 15-second refresh, loading/empty/error states, outage handling (backend off no longer signs the person out). 5b: filters (status, driver, date; date defaults to All time so an old Pending job never disappears), search from the top bar, page buttons, state kept in the address bar (`lib/job-filters.ts`, `job-filter-bar.tsx`, `pagination.tsx`). Checked in the browser (date). Page buttons NOT tested (needs more than 25 jobs). STILL TO FIX: Outage fix finished: `app/api/session/refresh/route.ts` signs out only on a clear 400/401/403 and otherwise sends the person to `/unavailable` with the cookies kept (checked in the browser, date).
 - [x] Step 6: "New job" form at `/dispatch/jobs/new` (`components/dispatch/new-job-form.tsx`, `lib/schemas/job.ts`, `lib/phone.ts`, `createJob` and `useCreateJob`). First version written by OpenCode, then reviewed and rewritten (it forgot `method: "POST"`, used a wrong loading flag, rejected an empty optional distance, made the required description optional, and accepted only 08... numbers). Phones are saved as +234XXXXXXXXXX. Server field errors show under the fields. Checked in the browser (date).
 - [x] Step 7: job detail page at `/dispatch/jobs/[id]` (`components/dispatch/job-detail.tsx`, `fetchJob`, `useJob`, `JobEvent` and `JobDetail` types). Shows pickup, drop-off, package, driver and the status timeline. View only; buttons come in Step 8. Tracking codes on the board link to it. Unknown or non-numeric ids show "not found". Checked in the browser (11 Nov 2026).
-- [ ] Step 8: assign, unassign, cancel with confirm dialogs.
+- [x] Backend phone check: `apps/jobs/validators.py` (`normalize_ng_phone`) used by `JobCreateSerializer`. Written by OpenCode, reviewed and fixed by Claude (digits from other scripts and extra "+" signs were accepted). The same rules live in `frontend/lib/phone.ts`; keep the two in step.
+.- [x] Step 8: action buttons on the job detail page (`components/dispatch/job-actions.tsx`, `components/ui/modal.tsx`, `lib/job-actions.ts`, `assignJob`, `changeJobStatus`, `useAssignJob`, `useChangeJobStatus`). Assign driver, Unassign driver and Cancel job, each with a confirm box (the browser's own `<dialog>`). Buttons shown follow TRANSITIONS; the backend is still the guard. Checked in the browser (date).
 - [ ] Step 9: test on staging.
 
 ## Phase checklist
@@ -187,5 +188,5 @@ Figma: link is under Decisions made.
 - Outage handling is done in the pipe, `getCurrentUser` and `/api/session/refresh`: an unreachable backend never signs the person out. Not yet tested with a real sleeping Render server.
 - The driver filter lists only the first 25 drivers (one page). Replace with a search box or load all pages when a company has more.
 - Pagination is untested until a company has more than 25 jobs. Test with generated jobs before the pilot.
-- Phone numbers are checked only in the browser form. Add the same check in the backend serializer, so nothing can store a bad number through the API.
 - OpenCode (free model) made several real mistakes in Step 6 that `tsc` and lint did not catch, and its summary said everything passed. Always review its diff and test the feature by hand. Never trust "tsc passes" as proof.
+- Failed jobs have no buttons yet. Retry (failed to pending) and Mark returned (failed to returned) are dispatcher moves in TRANSITIONS and must be added (Step 8b). The list of buttons in `lib/job-actions.ts` is a copy of the backend table; if `TRANSITIONS` changes, change both.

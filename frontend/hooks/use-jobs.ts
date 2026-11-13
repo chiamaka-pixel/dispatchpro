@@ -9,13 +9,18 @@ import {
 
 import { ApiError } from "../lib/api";
 import {
+  assignJob,
+  changeJobStatus,
   createJob,
   fetchDrivers,
   fetchJob,
   fetchJobSummary,
   fetchJobs,
+  type AssignInput,
+  type StatusInput,
 } from "../lib/jobs-api";
 import type { JobPayload } from "../lib/schemas/job";
+import type { JobDetail } from "../lib/types/jobs";
 
 // The board refreshes itself (ARCHITECTURE.md section 9), and again when the
 // window gets focus. It pauses while the browser tab is hidden.
@@ -69,4 +74,28 @@ export function useCreateJob() {
     // The board and its numbers must show the new job.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["jobs"] }),
   });
+}
+
+// Assign, unassign and cancel all end the same way: the server sends back the
+// job as it is now. We show it at once, then refresh the board and numbers.
+function useJobUpdate<TInput>(
+  id: number,
+  send: (input: TInput) => Promise<JobDetail>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: send,
+    onSuccess: (job) => {
+      queryClient.setQueryData(["jobs", "detail", id], job);
+      return queryClient.invalidateQueries({ queryKey: ["jobs"] });
+    },
+  });
+}
+
+export function useAssignJob(id: number) {
+  return useJobUpdate(id, (input: AssignInput) => assignJob(id, input));
+}
+
+export function useChangeJobStatus(id: number) {
+  return useJobUpdate(id, (input: StatusInput) => changeJobStatus(id, input));
 }
