@@ -5,6 +5,7 @@ from rest_framework import serializers
 from apps.fleet.models import DriverProfile
 
 from .models import DeliveryJob, FailedDelivery, JobEvent
+from .validators import normalize_ng_phone
 
 
 class DriverSummarySerializer(serializers.ModelSerializer):
@@ -78,6 +79,12 @@ class JobDetailSerializer(JobSerializer):
 
 class JobCreateSerializer(serializers.ModelSerializer):
     """What a dispatcher may send. Nothing else is accepted."""
+
+    def validate_pickup_phone(self, value):
+        return normalize_ng_phone(value)
+
+    def validate_dropoff_phone(self, value):
+        return normalize_ng_phone(value)
 
     class Meta:
         model = DeliveryJob
