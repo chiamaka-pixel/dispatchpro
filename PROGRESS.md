@@ -1,6 +1,6 @@
 # PROGRESS.md: DispatchPro handoff file
 
-Last updated: 2026-11-11. Owner: Julia.
+Last updated: 2026-11-14. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it after every finished step.
 
@@ -9,10 +9,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Phase 5: dispatcher dashboard**
-- Current step: Phase 5, Step 8b: Retry and Mark returned for failed jobs; then Step 9: test on staging
-- [x] Step 8c: "Create a copy" button on cancelled jobs. Opens `/dispatch/jobs/new?copy=<id>`, which loads that job and fills the New job form (`components/dispatch/new-job-from-copy.tsx`). Only the delivery facts are copied; the old job stays cancelled and the new job gets its own tracking code. Checked in the browser (date).
-- Last checkpoint passed: first deployment is live on staging (Neon, Render, Vercel). Phase 3 done. Figma exports are in `docs/design/`.
+- Current phase: **Phase 5 (dispatcher dashboard) is finished.** The next phase is not chosen yet.
+- Current step: decide what comes next: Phase 6 (driver mobile view, recommended first), Phase 4 (create staff and drivers from the website, password reset), or the public homepage and design polish.
+- Last checkpoint passed: Phase 5 Step 9: the whole dispatcher flow works on staging (Neon, Render, Vercel), 14 Nov 2026. Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
 
@@ -29,42 +28,44 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 ## Phase 2B steps (frontend login)
 
 - [x] Step 1: Checked the frontend. Next 16.4.2, React 19.3.0, Tailwind 4, TypeScript. At the start only `app/layout.tsx`, `app/page.tsx` and `app/globals.css` existed.
-- [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) are NOT there yet: add them before building `StatusBadge`. Fixed the test page so button text uses `text-on-primary`.
+- [x] Step 2: Colour tokens from DESIGN_SYSTEM.md section 2.1 are already in `globals.css`. Job status colours (section 2.2) were added later (Phase 5, Step 2). Fixed the test page so button text uses `text-on-primary`.
 - [x] Step 3: Installed react-hook-form, zod, @hookform/resolvers (pinned to v5), @tanstack/react-query, lucide-react in `frontend/`. `package-lock.json` is committed.
 - [x] Step 4: Login page at `/login`: `Button`, `FormField`, Zod rules (`lib/schemas/auth.ts`), validated form. Tested in the browser. Committed as e89adb0.
 - [x] Step 5: Connect the form to the server. Done 2026-10-27.
- - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` exists and is ignored by Git (checked 2026-10-23, contents never shown).Confirmed 2026-10-24: login works in the browser, so the frontend reads .env.local. `npm run dev` was restarted after `.env.local` was made.
-- [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass. Committed and pushed.
-  - [x] Part 2b: backend login contract verified: field `email`, default SimpleJWT view, returns `access` and `refresh`. api.ts matches.
-    - [x] Part 3: login form works with secure cookies, friendly errors, and redirect by role. Done 2026-10-27.
-  - [x] Piece 1: `onSubmit` calls `login()`. Red message on error, green message on success. Tokens are NOT kept yet.
-  - [x] Piece 1b: browser test passed (2026-10-24). Right password shows the green message. Wrong password shows the server's red message ("No active account found with the given credentials"). Login now ignores capitals in the email.
-
-   - [x] Piece 2: friendly messages (2026-10-27). The server sends `{code, message, details}`. `friendlyLoginError` in `app/login/page.tsx` shows: "Wrong email or password. Please try again." for `authentication_failed`, "Cannot reach the server..." for `network_error`, and a general message for anything else. Tested in the browser.
-      - [x] Piece 3: `getCurrentUser()` and `requireUser()` in `lib/server/session.ts` call `/auth/me/` with the access cookie. (Written there, not in `lib/api.ts`.)
-    - [x] Piece 4: redirect by role. The login route returns `redirectTo` from `lib/roles.ts` (admin and dispatcher to `/dispatch`, driver to `/driver`). A customer is refused with `no_access_area` because there is no customer area yet. Placeholder pages `app/dispatch/page.tsx` and `app/driver/page.tsx` check the role. Tested 2026-10-27: login, log out, guard without login, and wrong role all work.  - - [x] Step 6: Tokens are kept in httpOnly cookies (`dp_access` 30 minutes, `dp_refresh` 7 days), set by Next.js route handlers `app/api/session/login` and `app/api/session/logout`. Log out button in `components/logout-button.tsx`. Checked: `document.cookie` does not show the tokens.
+  - [x] Part 1: backend runs and returns 401 at /auth/me/. `frontend/.env.local` exists and is ignored by Git (checked 2026-10-23, contents never shown). Confirmed 2026-10-24: login works in the browser, so the frontend reads .env.local. `npm run dev` was restarted after `.env.local` was made.
+  - [x] Part 2: wrote `frontend/lib/api.ts` (ApiError, apiFetch, login). It was first saved in `lib/schemas/` by mistake and moved to `lib/api.ts` with `git mv`. `npx tsc --noEmit` and `npm run lint` pass. Committed and pushed.
+    - [x] Part 2b: backend login contract verified: field `email`, default SimpleJWT view, returns `access` and `refresh`. api.ts matches.
+  - [x] Part 3: login form works with secure cookies, friendly errors, and redirect by role. Done 2026-10-27.
+    - [x] Piece 1: `onSubmit` calls `login()`. Red message on error, green message on success. Tokens are NOT kept yet.
+    - [x] Piece 1b: browser test passed (2026-10-24). Right password shows the green message. Wrong password shows the server's red message ("No active account found with the given credentials"). Login now ignores capitals in the email.
+    - [x] Piece 2: friendly messages (2026-10-27). The server sends `{code, message, details}`. `friendlyLoginError` in `app/login/page.tsx` shows: "Wrong email or password. Please try again." for `authentication_failed`, "Cannot reach the server..." for `network_error`, and a general message for anything else. Tested in the browser.
+    - [x] Piece 3: `getCurrentUser()` and `requireUser()` in `lib/server/session.ts` call `/auth/me/` with the access cookie. (Written there, not in `lib/api.ts`.)
+    - [x] Piece 4: redirect by role. The login route returns `redirectTo` from `lib/roles.ts` (admin and dispatcher to `/dispatch`, driver to `/driver`). A customer is refused with `no_access_area` because there is no customer area yet. Placeholder pages `app/dispatch/page.tsx` and `app/driver/page.tsx` check the role. Tested 2026-10-27: login, log out, guard without login, and wrong role all work.
+- [x] Step 6: Tokens are kept in httpOnly cookies (`dp_access` 30 minutes, `dp_refresh` 7 days), set by Next.js route handlers `app/api/session/login` and `app/api/session/logout`. Log out button in `components/logout-button.tsx`. Checked: `document.cookie` does not show the tokens.
 - [x] Step 7: Automatic renewal of the access token (2026-10-27). `lib/server/session.ts` sends the person to `app/api/session/refresh` when the access cookie is missing but a refresh cookie exists. The route asks Django for a new token, checks it with `/auth/me/`, and returns to `/dispatch` or `/driver` (only those two are allowed). On any failure, cookies are cleared and the person goes to `/login`. Tested in the browser: renewal works (the backend showed `POST /api/v1/auth/refresh/ 200`). Cookie settings live in `lib/server/cookies.ts` (`setAuthCookies`, `clearAuthCookies`). The login page shows a friendly message for HTTP 429.
 
 ## Phase 3 steps (jobs and status workflow, backend)
 
 - [x] Step 1: `fleet` app with `DriverProfile` (the user must be a driver of the same company). 3 tests. Migration `fleet 0001`.
 - [x] Step 2: `jobs` app with `DeliveryJob` (random tracking code `DP-XXXXXX`, database rules for weight, driver and creator in the same company) and `JobEvent` (append-only ledger). Read-only in the Django admin. 8 tests. Migration `jobs 0001`. 28 tests pass in total (2026-10-28).
- - [x] Step 3: `workflow.py` (the one table of allowed moves, mirrors PRD section 5), `services.py` with `create_job()` and `change_status()` (locks the job, checks the move and the person, writes the event, updates driver availability), and the `FailedDelivery` model (migration `jobs 0002`). 141 tests pass in total (2026-10-28). Decisions: admin can do everything a dispatcher can; only people of the job's own company can touch it; a driver who is off duty cannot be assigned; a driver becomes "on job" at pick-up and "available" again when nothing is in their hands; `change_status()` has one extra input, `driver`, used only when assigning., `change_status()`, `create_job()`, `FailedDelivery`.
+- [x] Step 3: `workflow.py` (the one table of allowed moves, mirrors PRD section 5), `services.py` with `create_job()` and `change_status()` (locks the job, checks the move and the person, writes the event, updates driver availability), and the `FailedDelivery` model (migration `jobs 0002`). 141 tests pass in total (2026-10-28). Decisions: admin can do everything a dispatcher can; only people of the job's own company can touch it; a driver who is off duty cannot be assigned; a driver becomes "on job" at pick-up and "available" again when nothing is in their hands; `change_status()` has one extra input, `driver`, used only when assigning.
 - [x] Step 4: jobs API: `GET, POST /jobs/`, `GET /jobs/{id}/` (with timeline), `POST /jobs/{id}/assign/`, `POST /jobs/{id}/transition/`, `GET /driver/jobs/`. Company scoping on every query, a driver sees only their own jobs, another company's job gives 404, errors use the standard shape (409 illegal move, 403 wrong person, 400 missing driver or reason). Tests pass (date).
 - [x] Step 5: `python manage.py seed_demo --company-slug <slug> --driver-email <email>` adds a demo driver and 3 demo jobs (pending, assigned, in transit) through `create_job` and `change_status`. Only works when DEBUG is on, adds only, never deletes. Checked in the admin: jobs, 5 events on one job, driver shows on_job, admin refuses edits. PHASE 3 DONE (date).
 
 ## Phase 5 steps (dispatcher dashboard)
 
 - [x] Step 1 (backend): `GET /drivers/` (name, phone, availability, active_jobs; own company only, active users only), job list filters `driver`, `created_from`, `created_to`, `search` (Lagos dates), and `GET /jobs/summary/` (total, in_transit, delivered_today, failed_today). Tests pass (date).
-- [x] Step 2: `lib/status.ts` (the nine statuses, labels, `isJobStatus`), `components/ui/status-badge.tsx` (`StatusBadge`: icon + label + colour, unknown status shown neutral) and the `--status-*` colours in `globals.css`. Contrast checked: all 9 pairs pass 4.5:1 on the card surface (lowest: failed 4.9). Temporary preview of all 9 badges on the `/dispatch` placeholder page (Step 5 replaces it). `tsc` and lint pass.
+- [x] Step 2: `lib/status.ts` (the nine statuses, labels, `isJobStatus`), `components/ui/status-badge.tsx` (`StatusBadge`: icon + label + colour, unknown status shown neutral) and the `--status-*` colours in `globals.css`. Contrast checked: all 9 pairs pass 4.5:1 on the card surface (lowest: failed 4.9). `tsc` and lint pass.
 - [x] Step 3: `app/dispatch/layout.tsx` (Suspense + `DispatchShell`), `components/dispatch/` (`dispatch-shell` with the role guard, `sidebar-nav` showing only Jobs, `tracking-search` sending to `/dispatch?search=`). `getCurrentUser` now uses React `cache` so the backend is asked once per page load. `dispatch/page.tsx` and `loading.tsx` rewritten to fit the frame. tsc and lint pass; checked in the browser (date).
 - [x] Step 4: the pipe `/api/backend/[...path]` (`app/api/backend/[...path]/route.ts`, `lib/server/backend.ts`). Allow-list jobs, drivers, driver; GET and POST only; JSON-only POST; safe path pieces; adds the token on the server; on 401 renews once with the refresh cookie and retries. Checked in the browser console: summary returns real numbers, `/users/` is refused with not_found (date). Renewal inside the pipe is NOT yet tested.
-- [x] Step 5: jobs board. 5a: stat cards, table, 15-second refresh, loading/empty/error states, outage handling (backend off no longer signs the person out). 5b: filters (status, driver, date; date defaults to All time so an old Pending job never disappears), search from the top bar, page buttons, state kept in the address bar (`lib/job-filters.ts`, `job-filter-bar.tsx`, `pagination.tsx`). Checked in the browser (date). Page buttons NOT tested (needs more than 25 jobs). STILL TO FIX: Outage fix finished: `app/api/session/refresh/route.ts` signs out only on a clear 400/401/403 and otherwise sends the person to `/unavailable` with the cookies kept (checked in the browser, date).
+- [x] Step 5: jobs board. 5a: stat cards, table, 15-second refresh, loading/empty/error states, outage handling (backend off no longer signs the person out). 5b: filters (status, driver, date; date defaults to All time so an old Pending job never disappears), search from the top bar, page buttons, state kept in the address bar (`lib/job-filters.ts`, `job-filter-bar.tsx`, `pagination.tsx`). Checked in the browser (date). Page buttons NOT tested (needs more than 25 jobs). Outage fix: `app/api/session/refresh/route.ts` signs out only on a clear 400/401/403 and otherwise sends the person to `/unavailable` with the cookies kept (checked in the browser, date).
 - [x] Step 6: "New job" form at `/dispatch/jobs/new` (`components/dispatch/new-job-form.tsx`, `lib/schemas/job.ts`, `lib/phone.ts`, `createJob` and `useCreateJob`). First version written by OpenCode, then reviewed and rewritten (it forgot `method: "POST"`, used a wrong loading flag, rejected an empty optional distance, made the required description optional, and accepted only 08... numbers). Phones are saved as +234XXXXXXXXXX. Server field errors show under the fields. Checked in the browser (date).
-- [x] Step 7: job detail page at `/dispatch/jobs/[id]` (`components/dispatch/job-detail.tsx`, `fetchJob`, `useJob`, `JobEvent` and `JobDetail` types). Shows pickup, drop-off, package, driver and the status timeline. View only; buttons come in Step 8. Tracking codes on the board link to it. Unknown or non-numeric ids show "not found". Checked in the browser (11 Nov 2026).
+- [x] Step 7: job detail page at `/dispatch/jobs/[id]` (`components/dispatch/job-detail.tsx`, `fetchJob`, `useJob`, `JobEvent` and `JobDetail` types). Shows pickup, drop-off, package, driver and the status timeline. Tracking codes on the board link to it. Unknown or non-numeric ids show "not found". Checked in the browser (11 Nov 2026).
 - [x] Backend phone check: `apps/jobs/validators.py` (`normalize_ng_phone`) used by `JobCreateSerializer`. Written by OpenCode, reviewed and fixed by Claude (digits from other scripts and extra "+" signs were accepted). The same rules live in `frontend/lib/phone.ts`; keep the two in step.
-.- [x] Step 8: action buttons on the job detail page (`components/dispatch/job-actions.tsx`, `components/ui/modal.tsx`, `lib/job-actions.ts`, `assignJob`, `changeJobStatus`, `useAssignJob`, `useChangeJobStatus`). Assign driver, Unassign driver and Cancel job, each with a confirm box (the browser's own `<dialog>`). Buttons shown follow TRANSITIONS; the backend is still the guard. Checked in the browser (date).
-- [ ] Step 9: test on staging.
+- [x] Step 8: action buttons on the job detail page (`components/dispatch/job-actions.tsx`, `components/ui/modal.tsx`, `lib/job-actions.ts`, `assignJob`, `changeJobStatus`, `useAssignJob`, `useChangeJobStatus`). Assign driver, Unassign driver and Cancel job, each with a confirm box (the browser's own `<dialog>`). Buttons shown follow TRANSITIONS; the backend is still the guard. Checked in the browser (13 Nov 2026).
+- [x] Step 8b: Retry delivery (failed to pending) and Mark returned (failed to returned) buttons for failed jobs, in the same `job-actions.tsx`. Tested locally with a failed job made by a one-off script (not in the repo) that uses the real `change_status`. After a retry the attempt number goes up (checked in the database). Checked in the browser (13 Nov 2026).
+- [x] Step 8c: "Create a copy" button on cancelled jobs. Opens `/dispatch/jobs/new?copy=<id>`, which loads that job and fills the New job form (`components/dispatch/new-job-from-copy.tsx`). Only the delivery facts are copied; the old job stays cancelled and the new job gets its own tracking code. Checked in the browser (13 Nov 2026).
+- [x] Step 9: tested the dispatcher flow on staging (Vercel + Render + Neon): sign in, create job, detail page, assign, unassign, cancel, create a copy, sign out and in. All worked (14 Nov 2026). The online driver profile had to be made by hand (see Deployment Step 6). Failed-job buttons were tested only on the laptop.
 
 ## Phase checklist
 
@@ -75,8 +76,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] 2 Auth, roles, companies (backend and frontend login done, 2026-10-27)
 - [x] 3 Jobs and status workflow
 - [x] First deployment (staging)
-- [ ] 4 Drivers and vehicles
-- [ ] 5 Dispatcher dashboard
+- [ ] 4 Drivers and vehicles (create staff and drivers from the website, password reset, vehicles)
+- [x] 5 Dispatcher dashboard (done 14 Nov 2026)
 - [ ] 6 Driver mobile view
 - [ ] 7 Fees and failed deliveries
 - [ ] 8 Reports
@@ -87,45 +88,53 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Step 1: settings read `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` and `USE_HTTPS` from the environment (the old DB_* values still work on the laptop). Added gunicorn, whitenoise, dj-database-url. `requirements.txt` saved with `Out-File -Encoding ascii` (plain `>` in PowerShell makes a file pip cannot read). 160 tests pass.
 - [x] Step 2: Neon project `dispatchpro-staging`, region AWS Frankfurt, direct (non-pooled) connection. Checked from the laptop with `showmigrations` (all boxes empty, as expected). The connection string is saved only in a private place, NEVER in Git, chat or any file in the project. Render must use the same region (Frankfurt).
-- [ ] Step 3: Render backend.
+- [x] Step 3: Render backend is live (free plan, gunicorn, whitenoise). Settings come from environment variables in Render, never from Git.
 - [x] Step 4: ran `migrate` against Neon from the laptop by setting DATABASE_URL in that terminal only, then clearing it (a running `runserver` keeps the old value, so close the window). Created the online superuser (password typed by Julia, never shared) and, in the online admin, a staging company, a dispatcher and a driver. Local and online are two separate databases. Online API check: /api/v1/auth/me/ returns our standard not_authenticated error. Address: https://dispatchpro-api-zgvp.onrender.com
 - [x] Step 5: Vercel project from `frontend` (Root Directory `frontend`), one variable `NEXT_PUBLIC_API_URL` = the Render address + `/api/v1`. `npm run lint` and `npm run build` pass. Address: https://dispatchpro-one.vercel.app . Tested on a laptop browser: wrong password message, online dispatcher and driver sign in and land on their pages. NOT tested on a phone yet (do it in Phase 6).
+- [x] Step 6 (14 Nov 2026): the online dispatcher's password was reset and the online driver profile was created with commands run against Neon from the laptop (DATABASE_URL set only in that terminal, checked it was the DispatchPro database, then removed and the terminal closed). Online users: one admin superuser, one dispatcher, one driver.
+
 ## Decisions made
 
 - Cancelled jobs are final (no reopen, no Retry, no Mark returned): they never left the sender. To redo one, use "Create a copy". Failed jobs get Retry and Mark returned. Decided 13 Nov 2026.
+- Proposed 14 Nov 2026, NOT yet confirmed by Julia: no open public sign-up at first. The platform owner creates each company and its first admin; the company admin invites dispatchers and drivers by email link; password reset works by email; self-service company sign-up (with email check and approval) comes later.
 - Multi-tenant from day one (Company model).
 - Stack: Next.js + TypeScript, Django + DRF, PostgreSQL (see ARCHITECTURE.md).
 - Do NOT run `python manage.py migrate` until the custom `accounts.User` is written and `AUTH_USER_MODEL` is set (done in Phase 2). Do not reset the database without asking Julia.
 - Repository is private on GitHub (chiamaka-pixel/dispatchpro). Push at the end of every session.
 - Windows laptop, PowerShell, VS Code. Database name: `dispatchpro`.
 - Design system v2: dark theme, charcoal and amber, no blue, text on amber is always dark. Tokens live in `frontend/app/globals.css`.
-- Figma file "DispatchPro" (wireframes: dispatcher board, job detail, driver job view): https://www.figma.com/design/quU3Ibqts8PtB28N3enMst/DispatchPro?node-id=0-1&t=7FUgCrb7m8aGh3Nm-1 . Exported pictures should be in docs/design/ (not yet pushed).
+- Figma file "DispatchPro" (wireframes: dispatcher board, job detail, driver job view): https://www.figma.com/design/quU3Ibqts8PtB28N3enMst/DispatchPro?node-id=0-1&t=7FUgCrb7m8aGh3Nm-1 . Exported pictures are in `docs/design/`.
 - The login page has no Figma frame. It follows DESIGN_SYSTEM.md only. Design it in Figma and polish it after the login flow works.
-- shadcn/ui is NOT installed on purpose. `shadcn init` rewrites `globals.css` and could overwrite our tokens, so for now `Button` and `FormField` are small hand-written components in `frontend/components/ui/`. Revisit before building the data table and dialogs.
+- shadcn/ui is NOT installed on purpose. `shadcn init` rewrites `globals.css` and could overwrite our tokens, so for now `Button`, `FormField` and `Modal` are small hand-written components in `frontend/components/ui/`.
 - Frontend imports use relative paths (the `@/` alias was not confirmed).
 - The API client lives at `frontend/lib/api.ts`. The `lib/schemas/` folder is only for Zod form rules.
-- Token storage decision (2026-10-27, chosen by Julia): keep tokens in httpOnly cookies set by Next.js route handlers (`app/api/session/...`). Not localStorage. The access token lasts 30 minutes, so refresh with the refresh token is a separate step.
+- Token storage decision (2026-10-27, chosen by Julia): keep tokens in httpOnly cookies set by Next.js route handlers (`app/api/session/...`). Not localStorage. The access token lasts 30 minutes.
 - Placeholder areas use plain folders `app/dispatch` and `app/driver` for now, not route groups. Each protected page has a `loading.tsx` because `next.config.ts` has `cacheComponents: true` (pages that read cookies need a waiting sign, or Next.js warns "Blocking Route").
 - Screens show ONLY the actions the workflow allows for the job's status (for example no Cancel or Reassign once a job is In transit). Fee, vehicle and map are hidden until their phases (7, 4, 9); no fake numbers on screen. The Figma wireframe shows Cancel and Reassign on an In transit job; that was only sample data and is not the rule.
-- The browser never talks to Django. Client-side data (job board polling) goes through our own pipe `/api/backend/...`, which adds the token on the server. ARCHITECTURE.md section 9 should mention this.
-- OpenCode may build self-contained pieces, but every change is reviewed line by line by Claude and tested by hand before commit. It never edits PROGRESS.md.
+- The browser never talks to Django. Client-side data (job board polling, actions) goes through our own pipe `/api/backend/...`, which adds the token on the server.
+- OpenCode may build self-contained pieces, but every change is reviewed line by line by Claude and tested by hand before commit. It never edits PROGRESS.md. Security code (login, passwords, tokens, permissions) is written by Claude, not OpenCode.
+- Julia wants every file creation given as a copy-and-paste terminal command (PowerShell), with full paths.
 
 ## Open questions
 
+- Is the sign-up model above (platform owner creates companies, company admin invites staff) what Julia wants?
+- Which comes first: Phase 6 (driver mobile view), Phase 4 (create staff, password reset) or the public homepage?
 - Can a seller use more than one logistics company? For v1, a customer or seller belongs to one company. Decide with the pilot company.
 - Pilot company's real fee rules (zones, extra charges, cash on delivery).
 - Julia's real weekly hours, to rescale the time estimate.
 
 ## To do when there is time
 
-- Export the three Figma frames as PNG into `docs/design/` and push them.
+- Public homepage: `/` still shows the "Design token test page". Build a real homepage (hero, what it does, how it works, contact) with only true statements, no fake numbers or logos. Until then it can redirect to `/login`.
 - Check which virtual environment is active: the prompt shows `(.venv)`, but the one made in the guide is `backend\venv`. Add `.venv/` to the root `.gitignore`.
+- Read the pytest warnings (about 34 so far, never checked).
+- Test D from the login throttle checks (6 wrong passwords in the browser) was never reported.
 
 ## What to give a new AI
 
 For a coding tool that works inside the folder (Claude Code, OpenCode, Cursor): open the `dispatchpro` folder in it, then paste the starter message from the top of this file.
 
-For a chat AI (Claude, ChatGPT): attach AGENTS.md, PROGRESS.md, PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md, paste the starter message, and also attach or paste the files that the current step mentions (for now `frontend/app/login/page.tsx` and `frontend/lib/api.ts`) and any error text.
+For a chat AI (Claude, ChatGPT): attach AGENTS.md, PROGRESS.md, PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md, paste the starter message, and also attach or paste the files that the current step mentions and any error text.
 
 Never give an AI: `.env`, `.env.local`, passwords, tokens or secret keys.
 
@@ -133,8 +142,11 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-11-14: Phase 5 finished. Step 9 passed on staging. Online dispatcher password reset and online driver profile created with Neon commands run from the laptop.
+- 2026-11-13: Steps 8, 8b and 8c done (assign, unassign, cancel, retry, mark returned, create a copy).
+- 2026-11-11: Step 7 (job detail page) and the backend phone check done. OpenCode wrote the phone check; Claude reviewed it and fixed three weak points.
 - 2026-10-27: Phase 2 finished. Added automatic token renewal (`app/api/session/refresh`), cookie helpers, and a friendly message for too many login attempts. Renewal tested in the browser (refresh 200). Next: Phase 3.
-- 2026-10-27: OpenCode added login rate limiting (5/min per IP) and lowercase emails for new users. Reviewed with `git diff` and `pytest` (17 passed). Committed. Known problem: the limit is per IP, to fix before deployment.
+- 2026-10-27: OpenCode added login rate limiting (5/min per IP) and lowercase emails for new users. Reviewed with `git diff` and `pytest` (17 passed). Committed. Known problem: the limit is per IP, to fix before deployment (later changed to per email).
 - 2026-10-27: Phase 2B, Steps 5 and 6 done. Login works with httpOnly cookies set by Next.js route handlers. Role redirect, guard and log out tested in the browser. Added `loading.tsx` for `/dispatch` and `/driver`. Next: automatic token renewal.
 - 2026-10-24: Phase 2B, Step 5 part 3 piece 1b done. Login failed because the email was compared exactly (users stored with capitals). Fixed with an `__iexact` lookup in `UserManager.get_by_natural_key`, plus a test. 15 tests pass. Login works in the browser.
 - 2026-10-23: Phase 2B, Step 5 part 3 piece 1 written and saved. Lesson: the browser showed the OLD page because the new code was not saved into the file. Always check the file on disk with `Select-String` before testing. Next: browser test (piece 1b).
@@ -149,46 +161,42 @@ Figma: link is under Decisions made.
 - 2026-10-23: Phase 2, Step 2 done: Company model and admin written and pushed.
 - 2026-10-23: Phase 2, Step 1 done: `companies` app created and registered.
 - 2026-10-23: Pushed Figma link and cleaned PROGRESS.md to GitHub.
-- 2026-10-23: Figma wireframes done: dispatcher board, driver job view, job detail (Figma file DispatchPro). Design system updated to v2 (dark, charcoal and amber, no blue).
+- 2026-10-23: Figma wireframes done: dispatcher board, job detail, driver job view (Figma file DispatchPro). Design system updated to v2 (dark, charcoal and amber, no blue).
 - 2026-10-22: Finished Phase 1B. Frontend runs at localhost:3000.
 - 2026-10-22: Finished Phase 1A. settings.py edited, runserver showed the Django welcome page, code pushed to the private GitHub repo. Fixed a missing backend/.env on the way.
 - 2026-10-22: Planning finished.
 
 ## Known problems
 
-- Prompt shows `(.venv)` but the guide made `backend\venv`. Check which one is active. Add `.venv/` to the root `.gitignore`.
-- Figma PNG exports are not yet in `docs/design/`.
-- `POST /api/v1/users/` (create staff) is not built yet. For now, staff are created in the Django admin.
+Accounts and security (fix before real users):
+- There is no "forgot password" yet. A forgotten online password needs the Neon command route. Build password reset by email.
+- `POST /api/v1/users/` (create staff) is not built. Staff, driver users and driver profiles are made in the Django admin or with commands run against Neon from the laptop. Build "create staff / driver" before a real company uses it. Customers cannot log in to the web app yet (`no_access_area`).
+- Log out deletes the cookies but does not cancel the refresh token on the backend, and refresh tokens are not rotated. A stolen refresh token works until it expires after 7 days. Add refresh-token blacklisting.
+- Login limit: counted per email (5 a minute) plus a loose 60 a minute per address. Django still sees the front desk's address, not the visitor's. Before real users, pass the real visitor address in `X-Forwarded-For` and set `NUM_PROXIES` to match the host's proxy chain, with a test.
+- The login counters live in the memory of one server process. That works with 1 gunicorn worker (staging). With more workers or servers, move the counters to a shared cache (database cache or Redis) before real traffic.
+- `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` are loose on staging. Set the exact domains before real users.
+- The renewal failure path (a fake or expired refresh cookie) and renewal inside the pipe were not tested in the browser. Outage handling was not tested with a real sleeping Render server either.
+
+Hosting and data:
+- Neon free tier puts the database to sleep when idle; the first request after a pause is slower. Vercel's free Hobby plan is for personal, non-commercial use. Render's free tier sleeps and has no shell. Move to paid plans (or other hosts) before the pilot company depends on the site. Also set up backups and crash alerts then.
+- Staging data is small: one company, one dispatcher, one driver (with a driver profile since 14 Nov) and test jobs from Step 9. Delete the test jobs before the pilot. `seed_demo` works against Neon only when DEBUG is on.
+- Phone test of the login and the driver page is still to do (Phase 6).
+
+Dispatcher screens:
+- The button list in `lib/job-actions.ts` is a copy of the dispatcher moves in `TRANSITIONS` (backend). If `TRANSITIONS` changes, change both. Later, let the API send the allowed actions with each job.
+- Not checked: after Retry, does a Pending job still hold its old driver? (The attempt number does go up.)
+- Failed-job buttons (Retry, Mark returned) were tested only on the laptop. A failed job cannot be made online until the driver screen exists.
+- The driver filter and the Assign driver list show only the first 25 drivers (one page). Replace with a search box or load all pages when a company has more.
+- Pagination is untested until a company has more than 25 jobs. Test with generated jobs before the pilot.
+- The sidebar is hidden below tablet width (md) and there is no drawer or phone navigation for dispatchers yet. Dispatcher screens are desktop first. The sidebar lists only Jobs; Drivers, Vehicles, Reports and Settings (admin only) are added when their pages exist.
+- Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row.
+
+Code and documents:
+- ARCHITECTURE.md is out of date: `DeliveryJob` leaves out `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` on purpose (Phases 7, 4 and 9); `change_status()` has a `driver` input; section 9 should mention the pipe `/api/backend/...` (the browser never talks to Django), the drivers list, the summary and the filters. Update before Phase 4.
+- `CurrentUser` in `lib/server/session.ts` and `lib/types/jobs.ts` are hand-written. Replace them with types generated from the API schema (`drf-spectacular`) before the screens multiply.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
+- Emails are saved in lowercase for NEW users (since 2026-10-27, done by OpenCode, reviewed by Julia). Old users keep their capitals, and login ignores capitals. Later: add a case-insensitive unique rule after checking for duplicates.
 - `@hookform/resolvers` is pinned to version 5. Version 6.0.0 fails to install (`ERESOLVE`). Do not upgrade without testing.
 - VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
-- Emails are saved in lowercase for NEW users (since 2026-10-27, done by OpenCode, reviewed by Julia). Old users keep their capitals, and login ignores capitals. Later: add a case-insensitive unique rule after checking for duplicates.
-- The `CurrentUser` type in `lib/server/session.ts` is hand-written. Replace it with generated API types later (AGENTS.md).
-- Log out deletes the cookies but does not cancel the refresh token on the backend. Add refresh-token blacklisting later.
-- A customer account cannot log in to the web app yet (`no_access_area`).
-- BEFORE DEPLOYMENT: the login rate limit (5 per minute) is counted per IP (`REMOTE_ADDR`, in `apps/accounts/throttling.py`). Behind the Next.js front desk and on the host, all users share one IP, so they would share one limit. Fix: count per email plus the real client IP (pass `X-Forwarded-For` from the front desk and set `NUM_PROXIES`), with a test.
-- The throttle counter is shared between tests. Add an autouse fixture in `conftest.py` that clears the cache before each test.
-- The login page does not show a friendly message for HTTP 429 (too many attempts) yet. Added in Step 7.
-- The renewal failure path (a fake or expired refresh cookie) was not tested in the browser. Test A (renewal works) passed.
-- If the backend is off when a page loads, the person is sent through the renewal route and may end up on the login page.
-- The refresh token is not rotated or cancelled on the backend yet (same as the log out problem above).
-- ARCHITECTURE.md is out of date on `DeliveryJob`: `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` are left out on purpose (Phases 7, 4 and 9). `change_status()` also has a `driver` input. Update the document before Phase 4.
-- Job create does not yet check phone format (+234 / 0801...). Add a Nigerian phone validator before the pilot.
-- No `driver` filter on the job list yet, and no `GET /drivers/` endpoint (Phase 4). Until then, driver ids come from the Django admin.
-- Login limit (fixed 2026-10-28): counted per email (5 a minute) plus a loose 60 a minute per address. STILL TO DO before real users: Django still sees the front desk's address, not the visitor's. When we deploy, pass the real visitor address in `X-Forwarded-For` and set `NUM_PROXIES` to match the host's proxy chain, with a test.
-- Refresh tokens are not blacklisted on logout (a stolen refresh token works until it expires after 7 days). Decide before real users.
-- The login counters live in the memory of one server process. That works with 1 gunicorn worker (staging). With more workers or servers, move the counters to a shared cache (database cache or Redis) before real traffic.
-- Neon free tier puts the database to sleep when idle; the first request after a pause is slower. Fine for staging, not for a paying company.
-- Vercel's free Hobby plan is for personal, non-commercial use. Move to a paid plan (or another host) before the pilot company depends on the site. Same for Render (free tier sleeps and has no shell) and Neon.
-- Staging has a very small data set (one company, one dispatcher, one driver). The `seed_demo` command works against Neon only when DEBUG is on, so use the online admin for staging data.
-- Phone test of the login and the driver page is still to do.
-- Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row in Step 5.
-- The sidebar is hidden below tablet width (md) and there is no drawer or phone navigation for dispatchers yet. Dispatcher screens are desktop first; add a drawer before dispatchers use tablets.
-- The sidebar lists only Jobs. Drivers, Vehicles, Reports and Settings (admin only) are added when their pages exist.
-- The browser never talks to Django. Client-side data (job board polling) goes through our own pipe `/api/backend/...`, which adds the token on the server. ARCHITECTURE.md section 9 should mention this.
-- `lib/types/jobs.ts` is hand-written. Replace it with types generated from the API schema (`drf-spectacular`) before the screens multiply.
-- Outage handling is done in the pipe, `getCurrentUser` and `/api/session/refresh`: an unreachable backend never signs the person out. Not yet tested with a real sleeping Render server.
-- The driver filter lists only the first 25 drivers (one page). Replace with a search box or load all pages when a company has more.
-- Pagination is untested until a company has more than 25 jobs. Test with generated jobs before the pilot.
+- Prompt shows `(.venv)` but the guide made `backend\venv`. Check which one is active. Add `.venv/` to the root `.gitignore`.
 - OpenCode (free model) made several real mistakes in Step 6 that `tsc` and lint did not catch, and its summary said everything passed. Always review its diff and test the feature by hand. Never trust "tsc passes" as proof.
-- Failed jobs have no buttons yet. Retry (failed to pending) and Mark returned (failed to returned) are dispatcher moves in TRANSITIONS and must be added (Step 8b). The list of buttons in `lib/job-actions.ts` is a copy of the backend table; if `TRANSITIONS` changes, change both.
