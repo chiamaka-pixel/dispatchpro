@@ -9,8 +9,8 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 > I am Julia, a beginner building DispatchPro (a logistics platform for Nigerian delivery companies) as a real business. Read AGENTS.md first, then PROGRESS.md, then PRD.md, ARCHITECTURE.md and DESIGN_SYSTEM.md. Explain things in very simple English, work in small steps, and stop at each checkpoint. Do not repeat steps already marked done in PROGRESS.md. After each finished step, give me the updated lines to put in PROGRESS.md. Tell me what the current step is and what I must do next. First ask me to run `git log --oneline -5` and `git status`, and trust the real state over any note. Never ask me for passwords, secret keys, tokens or the contents of .env files. I use Windows, PowerShell and VS Code.
 
 ## Current status
-- Current phase: **Phase 5 (dispatcher dashboard) is finished.** The next phase is not chosen yet.
-- Current step: decide what comes next: Phase 6 (driver mobile view, recommended first), Phase 4 (create staff and drivers from the website, password reset), or the public homepage and design polish.
+- Current phase: **Phase 6: driver mobile view**
+- Current step: Phase 6, Step 3: driver action buttons (Accept, Reject, Picked up, Start trip, Delivered, Failed with a reason).
 - Last checkpoint passed: Phase 5 Step 9: the whole dispatcher flow works on staging (Neon, Render, Vercel), 14 Nov 2026. Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -66,6 +66,12 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 8b: Retry delivery (failed to pending) and Mark returned (failed to returned) buttons for failed jobs, in the same `job-actions.tsx`. Tested locally with a failed job made by a one-off script (not in the repo) that uses the real `change_status`. After a retry the attempt number goes up (checked in the database). Checked in the browser (13 Nov 2026).
 - [x] Step 8c: "Create a copy" button on cancelled jobs. Opens `/dispatch/jobs/new?copy=<id>`, which loads that job and fills the New job form (`components/dispatch/new-job-from-copy.tsx`). Only the delivery facts are copied; the old job stays cancelled and the new job gets its own tracking code. Checked in the browser (13 Nov 2026).
 - [x] Step 9: tested the dispatcher flow on staging (Vercel + Render + Neon): sign in, create job, detail page, assign, unassign, cancel, create a copy, sign out and in. All worked (14 Nov 2026). The online driver profile had to be made by hand (see Deployment Step 6). Failed-job buttons were tested only on the laptop.
+
+## Phase 6 steps (driver mobile view)
+
+- [x] Step 1: driver job list at `/driver` (`components/driver/driver-job-list.tsx`, `driver-job-card.tsx`, `hooks/use-driver-jobs.ts`, `fetchDriverJobs`). Phone-first cards in "Active" and "Earlier" groups, 15-second refresh. The card was drafted by OpenCode and reviewed by Claude. `app/driver/layout.tsx` adds the TanStack Query provider (it was missing at first, and the page crashed with "No QueryClient set"). Checked in the browser on the laptop (17 Nov 2026).
+- [x] Step 2: driver job page `/driver/jobs/[id]` (`components/driver/driver-job-detail.tsx`, `driver-job-view.tsx`). Pickup and drop-off with tap-to-call phones, package, history, 15-second refresh, "not found" message. `driver-job-view.tsx` was drafted by OpenCode and rewritten by Claude (History spacing, text colours, row keys). Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
+- [ ] Step 3: driver action buttons (Accept, Reject, Picked up, Start trip, Delivered, Failed with a reason).
 
 ## Phase checklist
 
@@ -169,6 +175,7 @@ Figma: link is under Decisions made.
 ## Known problems
 
 Accounts and security (fix before real users):
+- Next.js 16.4.2 has a known security problem (the dev tool offers 16.4.6). Upgrade with `npm install next@16.4.6`, run tsc, lint and `npm run build`, test by hand, then deploy. Do it right after Phase 6 Step 3, as its own step.
 - There is no "forgot password" yet. A forgotten online password needs the Neon command route. Build password reset by email.
 - `POST /api/v1/users/` (create staff) is not built. Staff, driver users and driver profiles are made in the Django admin or with commands run against Neon from the laptop. Build "create staff / driver" before a real company uses it. Customers cannot log in to the web app yet (`no_access_area`).
 - Log out deletes the cookies but does not cancel the refresh token on the backend, and refresh tokens are not rotated. A stolen refresh token works until it expires after 7 days. Add refresh-token blacklisting.
@@ -192,6 +199,7 @@ Dispatcher screens:
 - Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row.
 
 Code and documents:
+- `app/error.tsx` says "We cannot reach the server" for ANY crash, even a coding mistake (it hid the missing provider on `/driver`). Make it tell the truth: a network message only for network errors, and a general "Something went wrong" otherwise.
 - ARCHITECTURE.md is out of date: `DeliveryJob` leaves out `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` on purpose (Phases 7, 4 and 9); `change_status()` has a `driver` input; section 9 should mention the pipe `/api/backend/...` (the browser never talks to Django), the drivers list, the summary and the filters. Update before Phase 4.
 - `CurrentUser` in `lib/server/session.ts` and `lib/types/jobs.ts` are hand-written. Replace them with types generated from the API schema (`drf-spectacular`) before the screens multiply.
 - Role checks read `user.company` on every request (one extra database query). Fine for now.
