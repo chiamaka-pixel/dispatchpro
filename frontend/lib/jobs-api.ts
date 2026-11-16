@@ -53,3 +53,8 @@ export function changeJobStatus(
     body: input,
   });
 }
+
+// The signed-in driver's own jobs (newest first, first page only).
+export function fetchDriverJobs(): Promise<Page<Job>> {
+  return apiFetch<Page<Job>>("/api/backend/driver/jobs/", OWN_SERVER);
+}
