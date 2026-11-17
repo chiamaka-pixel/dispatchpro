@@ -10,7 +10,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 ## Current status
 - Current phase: **Phase 6: driver mobile view**
-- Current step: Phase 6, Step 3: driver action buttons (Accept, Reject, Picked up, Start trip, Delivered, Failed with a reason).
+- Current step: Phase 6 works on the laptop. Next: upgrade Next.js to 16.4.6 (security), then test the driver screens online and on a real phone.
 - Last checkpoint passed: Phase 5 Step 9: the whole dispatcher flow works on staging (Neon, Render, Vercel), 14 Nov 2026. Phase 3 done. Figma exports are in `docs/design/`.
 
 ## Phase 2 steps (backend)
@@ -71,7 +71,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 
 - [x] Step 1: driver job list at `/driver` (`components/driver/driver-job-list.tsx`, `driver-job-card.tsx`, `hooks/use-driver-jobs.ts`, `fetchDriverJobs`). Phone-first cards in "Active" and "Earlier" groups, 15-second refresh. The card was drafted by OpenCode and reviewed by Claude. `app/driver/layout.tsx` adds the TanStack Query provider (it was missing at first, and the page crashed with "No QueryClient set"). Checked in the browser on the laptop (17 Nov 2026).
 - [x] Step 2: driver job page `/driver/jobs/[id]` (`components/driver/driver-job-detail.tsx`, `driver-job-view.tsx`). Pickup and drop-off with tap-to-call phones, package, history, 15-second refresh, "not found" message. `driver-job-view.tsx` was drafted by OpenCode and rewritten by Claude (History spacing, text colours, row keys). Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
-- [ ] Step 3: driver action buttons (Accept, Reject, Picked up, Start trip, Delivered, Failed with a reason).
+- [x] Step 3: driver action buttons on the job page (`components/driver/driver-job-actions.tsx`, `lib/driver-actions.ts`, `lib/driver-api.ts`, `useDriverMove`). A bar at the bottom of the screen shows only the moves the workflow allows: Accept or Reject (assigned), Picked up (accepted), Start trip (picked up), Delivered or Failed with a reason (in transit). Each move has a confirm box. Reject returns the driver to the list. Written by Claude. Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
 
 ## Phase checklist
 
@@ -199,6 +199,7 @@ Dispatcher screens:
 - Status badge contrast: `picked_up` (4.4) and `failed` (4.3) fall just below 4.5:1 on the lighter grey `#27272A`. Keep badges on card and table surfaces; check them on the amber-tinted selected table row.
 
 Code and documents:
+- `lib/driver-actions.ts` is a copy of the driver moves in `TRANSITIONS` and of `FailedDelivery.Reason` (the 7 failure reasons) in the backend. If either changes, change both. Later, let the API send them.
 - `app/error.tsx` says "We cannot reach the server" for ANY crash, even a coding mistake (it hid the missing provider on `/driver`). Make it tell the truth: a network message only for network errors, and a general "Something went wrong" otherwise.
 - ARCHITECTURE.md is out of date: `DeliveryJob` leaves out `customer`, `pickup_lat/lng`, `dropoff_lat/lng`, `fee_amount`, `fee_breakdown` and `vehicle` on purpose (Phases 7, 4 and 9); `change_status()` has a `driver` input; section 9 should mention the pipe `/api/backend/...` (the browser never talks to Django), the drivers list, the summary and the filters. Update before Phase 4.
 - `CurrentUser` in `lib/server/session.ts` and `lib/types/jobs.ts` are hand-written. Replace them with types generated from the API schema (`drf-spectacular`) before the screens multiply.

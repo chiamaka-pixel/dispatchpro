@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { useJob } from "../../hooks/use-jobs";
 import { ApiError } from "../../lib/api";
+import { DriverJobActions } from "./driver-job-actions";
 import { DriverJobView } from "./driver-job-view";
 
 export function DriverJobDetail({ id }: { id: number }) {
@@ -17,7 +18,14 @@ export function DriverJobDetail({ id }: { id: number }) {
   }, [signedOut, router]);
 
   // Once we have the job we keep showing it, even if a refresh fails.
-  if (job) return <DriverJobView job={job} />;
+  if (job) {
+    return (
+      <>
+        <DriverJobView job={job} />
+        <DriverJobActions job={job} />
+      </>
+    );
+  }
 
   if (isPending) {
     return <p className="text-text-muted">Loading job...</p>;
