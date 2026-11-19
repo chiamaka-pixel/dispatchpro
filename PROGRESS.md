@@ -148,6 +148,7 @@ Figma: link is under Decisions made.
 
 ## Session log (newest first)
 
+- 2026-11-19: Upgraded Next.js 16.4.2 to 16.4.6 (security fix). tsc, lint and `npm run build` pass. Phase 6 (driver mobile view) works on the laptop; online and real-phone tests still to do.
 - 2026-11-14: Phase 5 finished. Step 9 passed on staging. Online dispatcher password reset and online driver profile created with Neon commands run from the laptop.
 - 2026-11-13: Steps 8, 8b and 8c done (assign, unassign, cancel, retry, mark returned, create a copy).
 - 2026-11-11: Step 7 (job detail page) and the backend phone check done. OpenCode wrote the phone check; Claude reviewed it and fixed three weak points.
@@ -175,7 +176,6 @@ Figma: link is under Decisions made.
 ## Known problems
 
 Accounts and security (fix before real users):
-- Next.js 16.4.2 has a known security problem (the dev tool offers 16.4.6). Upgrade with `npm install next@16.4.6`, run tsc, lint and `npm run build`, test by hand, then deploy. Do it right after Phase 6 Step 3, as its own step.
 - There is no "forgot password" yet. A forgotten online password needs the Neon command route. Build password reset by email.
 - `POST /api/v1/users/` (create staff) is not built. Staff, driver users and driver profiles are made in the Django admin or with commands run against Neon from the laptop. Build "create staff / driver" before a real company uses it. Customers cannot log in to the web app yet (`no_access_area`).
 - Log out deletes the cookies but does not cancel the refresh token on the backend, and refresh tokens are not rotated. A stolen refresh token works until it expires after 7 days. Add refresh-token blacklisting.
