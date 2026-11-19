@@ -74,3 +74,28 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self) -> str:
         return self.email
+
+
+class Invitation(models.Model):
+    """A one-time link that lets one person join one company.
+
+    Only a hash of the secret in the link is stored. Reading the database
+    never reveals a link that can be used.
+    """
+
+    company = models.ForeignKey(
+        "companies.Company", on_delete=models.PROTECT, related_name="invitations"
+    )
+    email = models.EmailField()
+    role = models.CharField(max_length=20, choices=User.Role.choices)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    # Empty when the platform owner creates the first admin's invitation.
+    created_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Invitation for {self.email} (company {self.company_id})"
