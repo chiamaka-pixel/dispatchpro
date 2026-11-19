@@ -29,3 +29,29 @@ class LoginIpThrottle(SimpleRateThrottle):
             "scope": self.scope,
             "ident": self.get_ident(request),
         }
+
+
+class InviteCreateThrottle(SimpleRateThrottle):
+    """An admin may create 30 invitations an hour."""
+
+    scope = "invite_create"
+    rate = "30/hour"
+
+    def get_cache_key(self, request, view):
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated:
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": user.pk}
+
+
+class InvitePublicThrottle(SimpleRateThrottle):
+    """The public look-up and accept doors: 20 a minute per address."""
+
+    scope = "invite_public"
+    rate = "20/minute"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": self.get_ident(request),
+        }
