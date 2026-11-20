@@ -73,6 +73,12 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 2: driver job page `/driver/jobs/[id]` (`components/driver/driver-job-detail.tsx`, `driver-job-view.tsx`). Pickup and drop-off with tap-to-call phones, package, history, 15-second refresh, "not found" message. `driver-job-view.tsx` was drafted by OpenCode and rewritten by Claude (History spacing, text colours, row keys). Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
 - [x] Step 3: driver action buttons on the job page (`components/driver/driver-job-actions.tsx`, `lib/driver-actions.ts`, `lib/driver-api.ts`, `useDriverMove`). A bar at the bottom of the screen shows only the moves the workflow allows: Accept or Reject (assigned), Picked up (accepted), Start trip (picked up), Delivered or Failed with a reason (in transit). Each move has a confirm box. Reject returns the driver to the list. Written by Claude. Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
 
+## Phase 4 steps (accounts: invite and password reset)
+
+- Step 1a: Invitation table and logic (create, find, accept; hash only stored; 3 day expiry; single use). Done 2026-11-19, 10 new tests, 187 in total.
+- Step 1b: Invitation web endpoints (create for admins, public look-up and accept), invite_admin command for the platform owner, throttles. Done 2026-11-19, 13 new tests.
+- Step 2: Forgot password and reset password (link works once, expires in 1 hour, same answer for known and unknown emails, limited to 3 a hour per email). Emails are printed in the backend terminal for now. Done 2026-11-20, 10 new tests, 210 in total.
+
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
@@ -209,3 +215,6 @@ Code and documents:
 - VS Code once showed "Cannot find name 'process'" in the Problems panel while `tsc` passed. Likely a stale TS server (fix: `Ctrl + Shift + P`, then "TypeScript: Restart TS Server"). Check `npm ls @types/node` if it comes back. Do not install a package just because of that message.
 - Prompt shows `(.venv)` but the guide made `backend\venv`. Check which one is active. Add `.venv/` to the root `.gitignore`.
 - OpenCode (free model) made several real mistakes in Step 6 that `tsc` and lint did not catch, and its summary said everything passed. Always review its diff and test the feature by hand. Never trust "tsc passes" as proof.
+- No real email service yet: reset emails are printed in the backend terminal (Django `MAILERS` with the console backend). On the online staging site they would only appear in Render's logs. Choose an email service and set `MAILERS` before real users. Note: Django 6.1 replaced `EMAIL_BACKEND` with `MAILERS`, so do not use `EMAIL_*` settings.
+- After a password reset, refresh tokens already issued still work until they expire (7 days). This goes with the "refresh tokens are not blacklisted" problem above.
+- The "forgot password" answer is the same for every email, but it may be a little slower when the email exists, because the email is sent. Not a risk for now, so look at it before real users.
