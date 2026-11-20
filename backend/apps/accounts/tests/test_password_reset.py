@@ -116,11 +116,20 @@ def test_links_are_set_to_expire_in_one_hour(settings):
     assert settings.PASSWORD_RESET_TIMEOUT == 3600
 
 
-def test_only_three_requests_an_hour_for_one_email(person, mailoutbox):
-    for _ in range(3):
+def test_only_five_requests_an_hour_for_one_email(person, mailoutbox):
+    for _ in range(5):
         assert ask().status_code == 200
     assert ask().status_code == 429
-    assert len(mailoutbox) == 3
+    assert len(mailoutbox) == 5
+
+
+def test_one_link_allows_only_five_tries_an_hour(person, mailoutbox):
+    ask()
+    uid, token = link_parts(mailoutbox)
+    for _ in range(5):
+        assert confirm(uid, token, "12345678").status_code == 400
+    assert confirm(uid, token, NEW).status_code == 429
+    assert not can_log_in(NEW)
 
 
 def test_dev_mode_prints_the_whole_link_on_one_line(

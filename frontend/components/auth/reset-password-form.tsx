@@ -30,8 +30,8 @@ function problemFor(error: unknown): Problem {
     }
     if (error.status === 429) {
       return {
-        text: "Too many tries. Please wait a minute and try again.",
-        askForNewLink: false,
+        text: "Too many tries with this link. Please ask for a new link.",
+        askForNewLink: true,
       };
     }
     if (error.code === "network_error") {

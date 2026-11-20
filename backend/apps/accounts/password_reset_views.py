@@ -11,6 +11,7 @@ from .throttling import (
     PasswordResetConfirmThrottle,
     PasswordResetEmailThrottle,
     PasswordResetIpThrottle,
+    PasswordResetLinkThrottle,
 )
 
 
@@ -50,7 +51,7 @@ class PasswordResetConfirmView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_classes = [PasswordResetConfirmThrottle]
+    throttle_classes = [PasswordResetLinkThrottle, PasswordResetConfirmThrottle]
 
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)

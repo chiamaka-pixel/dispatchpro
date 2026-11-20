@@ -58,10 +58,10 @@ class InvitePublicThrottle(SimpleRateThrottle):
 
 
 class PasswordResetEmailThrottle(SimpleRateThrottle):
-    """3 reset requests an hour per email, so nobody can flood one inbox."""
+    """5 reset requests an hour per email, so nobody can flood one inbox."""
 
     scope = "pw_reset_email"
-    rate = "3/hour"
+    rate = "5/hour"
 
     def get_cache_key(self, request, view):
         email = ""
@@ -96,3 +96,23 @@ class PasswordResetConfirmThrottle(SimpleRateThrottle):
             "scope": self.scope,
             "ident": self.get_ident(request),
         }
+
+
+class PasswordResetLinkThrottle(SimpleRateThrottle):
+    """5 tries an hour for one reset link.
+
+    Counted by the link itself, not by account, so a stranger cannot lock
+    someone out by typing nonsense. A new link starts a new count.
+    """
+
+    scope = "pw_reset_link"
+    rate = "5/hour"
+
+    def get_cache_key(self, request, view):
+        uid = token = ""
+        if isinstance(request.data, dict):
+            uid = str(request.data.get("uid", "")).strip()
+            token = str(request.data.get("token", "")).strip()
+        who = f"{uid}/{token}" if (uid and token) else self.get_ident(request)
+        digest = hashlib.sha256(who.encode()).hexdigest()
+        return self.cache_format % {"scope": self.scope, "ident": digest}
