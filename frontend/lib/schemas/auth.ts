@@ -32,3 +32,17 @@ export const resetPasswordSchema = z
   });
 
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+
+export const acceptInviteSchema = z
+  .object({
+    full_name: z.string().trim().min(2, "Enter your full name."),
+    phone: z.string().trim(),
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirm: z.string().min(1, "Type the password again."),
+  })
+  .refine((values) => values.password === values.confirm, {
+    message: "The two passwords do not match.",
+    path: ["confirm"],
+  });
+
+export type AcceptInviteValues = z.infer<typeof acceptInviteSchema>;
