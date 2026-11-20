@@ -17,7 +17,7 @@ export async function DispatchShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen bg-bg text-text">
       <aside className="hidden w-56 shrink-0 border-r border-border bg-surface md:block">
         <div className="px-6 py-5 text-xl font-bold text-text">DispatchPro</div>
-        <SidebarNav />
+        <SidebarNav isAdmin={user.role === "admin"} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

@@ -3,18 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+type NavItem = { href: string; label: string; adminOnly?: boolean };
+
 // Only pages that exist are listed. Add Drivers, Vehicles, Reports and
 // Settings here when their pages are built (no dead links on a real product).
-const NAV_ITEMS = [{ href: "/dispatch", label: "Jobs" }];
+const NAV_ITEMS: NavItem[] = [
+  { href: "/dispatch", label: "Jobs" },
+  { href: "/dispatch/team", label: "Team", adminOnly: true },
+];
 
-export function SidebarNav() {
+// "Jobs" owns /dispatch and /dispatch/jobs/..., but not /dispatch/team.
+function isActive(pathname: string, item: NavItem): boolean {
+  if (item.href === "/dispatch") {
+    return pathname === "/dispatch" || pathname.startsWith("/dispatch/jobs");
+  }
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
+  // The link is only a convenience. The page and Django check the role too.
+  const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
   return (
     <nav aria-label="Main" className="flex flex-col gap-1 px-3">
-      {NAV_ITEMS.map((item) => {
-        const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
+      {items.map((item) => {
+        const active = isActive(pathname, item);
         return (
           <Link
             key={item.href}
