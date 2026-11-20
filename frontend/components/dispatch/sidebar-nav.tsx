@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type NavItem = { href: string; label: string; adminOnly?: boolean };
+export type NavItem = { href: string; label: string; adminOnly?: boolean };
 
 // Only pages that exist are listed. Add Drivers, Vehicles, Reports and
 // Settings here when their pages are built (no dead links on a real product).
-const NAV_ITEMS: NavItem[] = [
+export const NAV_ITEMS: NavItem[] = [
   { href: "/dispatch", label: "Jobs" },
   { href: "/dispatch/team", label: "Team", adminOnly: true },
 ];
 
 // "Jobs" owns /dispatch and /dispatch/jobs/..., but not /dispatch/team.
-function isActive(pathname: string, item: NavItem): boolean {
+export function isActive(pathname: string, item: NavItem): boolean {
   if (item.href === "/dispatch") {
     return pathname === "/dispatch" || pathname.startsWith("/dispatch/jobs");
   }
