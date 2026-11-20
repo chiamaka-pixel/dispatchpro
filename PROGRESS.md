@@ -78,6 +78,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Step 1a: Invitation table and logic (create, find, accept; hash only stored; 3 day expiry; single use). Done 2026-11-19, 10 new tests, 187 in total.
 - Step 1b: Invitation web endpoints (create for admins, public look-up and accept), invite_admin command for the platform owner, throttles. Done 2026-11-19, 13 new tests.
 - Step 2: Forgot password and reset password (link works once, expires in 1 hour, same answer for known and unknown emails, limited to 3 a hour per email). Emails are printed in the backend terminal for now. Done 2026-11-20, 10 new tests, 210 in total.
+- Step 3a: Public doors in the Next.js server (invitation look-up and accept, forgot password, reset password) and the browser functions in lib/api.ts. Only allowed fields are forwarded, no cookies set. Tested on the laptop: fake link gives 400, reset email printed in the backend terminal. Done 2026-11-20.
 
 ## Phase checklist
 
@@ -218,3 +219,4 @@ Code and documents:
 - No real email service yet: reset emails are printed in the backend terminal (Django `MAILERS` with the console backend). On the online staging site they would only appear in Render's logs. Choose an email service and set `MAILERS` before real users. Note: Django 6.1 replaced `EMAIL_BACKEND` with `MAILERS`, so do not use `EMAIL_*` settings.
 - After a password reset, refresh tokens already issued still work until they expire (7 days). This goes with the "refresh tokens are not blacklisted" problem above.
 - The "forgot password" answer is the same for every email, but it may be a little slower when the email exists, because the email is sent. Not a risk for now, so look at it before real users.
+- The public doors (invitation look-up/accept, password reset) are limited per address, but Django sees one shared address from the Next.js server. All visitors share the 20 a minute limit. Pass the real visitor address (X-Forwarded-For with NUM_PROXIES) before real traffic. Same fix as the login limit.
