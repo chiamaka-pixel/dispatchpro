@@ -199,3 +199,10 @@ if USE_HTTPS:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 3600  # low on purpose while we are still testing
+
+# Password reset and email (accounts, step 2)
+PASSWORD_RESET_TIMEOUT = 60 * 60  # a reset link works for 1 hour
+FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000").rstrip("/")
+DEFAULT_FROM_EMAIL = config(
+    "DEFAULT_FROM_EMAIL", default="DispatchPro <no-reply@localhost>"
+)

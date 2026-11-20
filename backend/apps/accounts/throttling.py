@@ -55,3 +55,44 @@ class InvitePublicThrottle(SimpleRateThrottle):
             "scope": self.scope,
             "ident": self.get_ident(request),
         }
+
+
+class PasswordResetEmailThrottle(SimpleRateThrottle):
+    """3 reset requests an hour per email, so nobody can flood one inbox."""
+
+    scope = "pw_reset_email"
+    rate = "3/hour"
+
+    def get_cache_key(self, request, view):
+        email = ""
+        if isinstance(request.data, dict):
+            email = str(request.data.get("email", "")).strip().lower()
+        who = email or self.get_ident(request)
+        digest = hashlib.sha256(who.encode()).hexdigest()
+        return self.cache_format % {"scope": self.scope, "ident": digest}
+
+
+class PasswordResetIpThrottle(SimpleRateThrottle):
+    """A loose limit per address on reset requests."""
+
+    scope = "pw_reset_ip"
+    rate = "20/hour"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": self.get_ident(request),
+        }
+
+
+class PasswordResetConfirmThrottle(SimpleRateThrottle):
+    """Limits guesses at a reset link: 20 a minute per address."""
+
+    scope = "pw_reset_confirm"
+    rate = "20/minute"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": self.get_ident(request),
+        }

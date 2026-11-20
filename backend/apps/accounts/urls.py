@@ -6,6 +6,7 @@ from .invitation_views import (
     InvitationCreateView,
     InvitationLookupView,
 )
+from .password_reset_views import PasswordResetConfirmView, PasswordResetRequestView
 from .views import LoginView, MeView
 
 urlpatterns = [
@@ -22,5 +23,15 @@ urlpatterns = [
         "invitations/accept/",
         InvitationAcceptView.as_view(),
         name="invitation-accept",
+    ),
+    path(
+        "password-reset/",
+        PasswordResetRequestView.as_view(),
+        name="password-reset",
+    ),
+    path(
+        "password-reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
     ),
 ]
