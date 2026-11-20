@@ -110,3 +110,56 @@ export function logout(): Promise<{ ok: boolean }> {
     baseUrl: "",
   });
 }
+
+// Public doors: no sign-in needed. They talk to our own Next.js server.
+export type InvitationInfo = {
+  email: string;
+  role: string;
+  company_name: string;
+};
+
+export function lookupInvitation(token: string): Promise<InvitationInfo> {
+  return apiFetch<InvitationInfo>("/api/public/invitation/lookup", {
+    method: "POST",
+    body: { token },
+    baseUrl: "",
+  });
+}
+
+export type AcceptInvitationInput = {
+  token: string;
+  full_name: string;
+  phone: string;
+  password: string;
+};
+
+export function acceptInvitation(
+  input: AcceptInvitationInput,
+): Promise<{ email: string; role: string }> {
+  return apiFetch<{ email: string; role: string }>(
+    "/api/public/invitation/accept",
+    { method: "POST", body: input, baseUrl: "" },
+  );
+}
+
+export function requestPasswordReset(
+  email: string,
+): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/api/public/password-reset", {
+    method: "POST",
+    body: { email },
+    baseUrl: "",
+  });
+}
+
+export function confirmPasswordReset(input: {
+  uid: string;
+  token: string;
+  password: string;
+}): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/api/public/password-reset/confirm", {
+    method: "POST",
+    body: input,
+    baseUrl: "",
+  });
+}
