@@ -82,7 +82,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Step 3b: Forgot password page, reset password page (/reset-password/<uid>/<token>), "Forgot password?" link on login. Tested by hand on the laptop: bad email, mismatch, weak password, good password, login with the new one. Note: the console email cuts long lines with "=", so a copied link was incomplete; in dev the backend now also prints the whole link. Done 2026-11-20.
 - Step 3c: Retry limits: 5 reset emails an hour per email, 5 tries an hour per reset link (a new link starts fresh), 20 a minute per address. Done 2026-11-20.
 - Step 4: Accept invite page (/accept-invite/<token>): checks the link, shows company, role and email, creates the account, never signs the person in. Tested by hand on the laptop: look-up, mismatch, weak password, bad phone, good form, sign in, reused link, nonsense link. Done 2026-11-20.
-
+- Step 5: Team page (/dispatch/team, admins only): an admin invites a dispatcher or driver by email and gets a link to copy and send. The Next.js pipe allows exactly one extra address, auth/invitations. A "Team" link shows in the sidebar for admins only. Tested by hand on the laptop. Done 2026-11-20.
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
@@ -223,3 +223,5 @@ Code and documents:
 - After a password reset, refresh tokens already issued still work until they expire (7 days). This goes with the "refresh tokens are not blacklisted" problem above.
 - The "forgot password" answer is the same for every email, but it may be a little slower when the email exists, because the email is sent. Not a risk for now, so look at it before real users.
 - The public doors (invitation look-up/accept, password reset) are limited per address, but Django sees one shared address from the Next.js server. All visitors share the 20 a minute limit. Pass the real visitor address (X-Forwarded-For with NUM_PROXIES) before real traffic. Same fix as the login limit.
+- Team page can only invite. There is no list of team members or pending invitations yet, no way to switch a user off, and no way to resend or cancel an invitation (inviting the same email again replaces the old link). Invitation links are shared by hand (WhatsApp or email); no email is sent automatically yet.
+- The dispatcher sidebar is hidden on phone width (below md), so the Team link is not reachable on a phone. Same problem as the missing phone menu for dispatchers.
