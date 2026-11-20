@@ -14,6 +14,8 @@ import {
 
 // The browser may reach only these parts of the API through this pipe.
 const ALLOWED_FIRST_SEGMENTS = new Set(["jobs", "drivers", "driver"]);
+// Plus these exact addresses. Nothing else under "auth" is reachable.
+const ALLOWED_EXACT_PATHS = new Set(["auth/invitations"]);
 const SAFE_SEGMENT = /^[A-Za-z0-9_-]+$/;
 
 function problem(status: number, code: string, message: string) {
@@ -40,7 +42,7 @@ async function handle(
 
   if (
     path.length === 0 ||
-    !ALLOWED_FIRST_SEGMENTS.has(path[0]) ||
+    !(ALLOWED_FIRST_SEGMENTS.has(path[0]) || ALLOWED_EXACT_PATHS.has(path.join("/"))) ||
     !path.every((segment) => SAFE_SEGMENT.test(segment))
   ) {
     return problem(404, "not_found", "Not found.");
