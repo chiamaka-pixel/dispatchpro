@@ -84,7 +84,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Step 4: Accept invite page (/accept-invite/<token>): checks the link, shows company, role and email, creates the account, never signs the person in. Tested by hand on the laptop: look-up, mismatch, weak password, bad phone, good form, sign in, reused link, nonsense link. Done 2026-11-20.
 - Step 5: Team page (/dispatch/team, admins only): an admin invites a dispatcher or driver by email and gets a link to copy and send. The Next.js pipe allows exactly one extra address, auth/invitations. A "Team" link shows in the sidebar for admins only. Tested by hand on the laptop. Done 2026-11-20.
 Last updated: 2026-11-20. Owner: Julia.
-
+- Step 6: Online (staging) database migrated (accounts.0002_invitation, Invitation table). First online admin for Billy Logistics created with the invite_admin command and the accept-invite page on the online site. Connection string removed from the terminal afterwards. Done 2026-11-20.
 
 ## Phase checklist
 
