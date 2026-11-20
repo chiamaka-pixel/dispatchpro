@@ -121,3 +121,21 @@ def test_only_three_requests_an_hour_for_one_email(person, mailoutbox):
         assert ask().status_code == 200
     assert ask().status_code == 429
     assert len(mailoutbox) == 3
+
+
+def test_dev_mode_prints_the_whole_link_on_one_line(
+    person, mailoutbox, settings, capsys
+):
+    settings.DEBUG = True
+    ask()
+    lines = capsys.readouterr().out.splitlines()
+    printed = [line for line in lines if line.startswith("[DEV ONLY] Reset link: ")]
+    assert len(printed) == 1
+    uid, token = link_parts(mailoutbox)
+    assert printed[0].endswith(f"/reset-password/{uid}/{token}")
+
+
+def test_nothing_is_printed_when_debug_is_off(person, settings, capsys):
+    settings.DEBUG = False
+    ask()
+    assert "[DEV ONLY]" not in capsys.readouterr().out
