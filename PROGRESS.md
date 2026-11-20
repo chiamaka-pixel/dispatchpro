@@ -79,6 +79,9 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - Step 1b: Invitation web endpoints (create for admins, public look-up and accept), invite_admin command for the platform owner, throttles. Done 2026-11-19, 13 new tests.
 - Step 2: Forgot password and reset password (link works once, expires in 1 hour, same answer for known and unknown emails, limited to 3 a hour per email). Emails are printed in the backend terminal for now. Done 2026-11-20, 10 new tests, 210 in total.
 - Step 3a: Public doors in the Next.js server (invitation look-up and accept, forgot password, reset password) and the browser functions in lib/api.ts. Only allowed fields are forwarded, no cookies set. Tested on the laptop: fake link gives 400, reset email printed in the backend terminal. Done 2026-11-20.
+- Step 3b: Forgot password page, reset password page (/reset-password/<uid>/<token>), "Forgot password?" link on login. Tested by hand on the laptop: bad email, mismatch, weak password, good password, login with the new one. Note: the console email cuts long lines with "=", so a copied link was incomplete; in dev the backend now also prints the whole link. Done 2026-11-20.
+- Step 3c: Retry limits: 5 reset emails an hour per email, 5 tries an hour per reset link (a new link starts fresh), 20 a minute per address. Done 2026-11-20.
+- Step 4: Accept invite page (/accept-invite/<token>): checks the link, shows company, role and email, creates the account, never signs the person in. Tested by hand on the laptop: look-up, mismatch, weak password, bad phone, good form, sign in, reused link, nonsense link. Done 2026-11-20.
 
 ## Phase checklist
 
