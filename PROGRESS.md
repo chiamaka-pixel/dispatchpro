@@ -72,6 +72,7 @@ Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file
 - [x] Step 1: driver job list at `/driver` (`components/driver/driver-job-list.tsx`, `driver-job-card.tsx`, `hooks/use-driver-jobs.ts`, `fetchDriverJobs`). Phone-first cards in "Active" and "Earlier" groups, 15-second refresh. The card was drafted by OpenCode and reviewed by Claude. `app/driver/layout.tsx` adds the TanStack Query provider (it was missing at first, and the page crashed with "No QueryClient set"). Checked in the browser on the laptop (17 Nov 2026).
 - [x] Step 2: driver job page `/driver/jobs/[id]` (`components/driver/driver-job-detail.tsx`, `driver-job-view.tsx`). Pickup and drop-off with tap-to-call phones, package, history, 15-second refresh, "not found" message. `driver-job-view.tsx` was drafted by OpenCode and rewritten by Claude (History spacing, text colours, row keys). Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
 - [x] Step 3: driver action buttons on the job page (`components/driver/driver-job-actions.tsx`, `lib/driver-actions.ts`, `lib/driver-api.ts`, `useDriverMove`). A bar at the bottom of the screen shows only the moves the workflow allows: Accept or Reject (assigned), Picked up (accepted), Start trip (picked up), Delivered or Failed with a reason (in transit). Each move has a confirm box. Reject returns the driver to the list. Written by Claude. Checked in the browser on the laptop (17 Nov 2026). Not tested on a real phone or online yet.
+- Step 4: Online and real-phone test passed (2026-11-20): admin assigned a job on the laptop, the driver on a phone accepted, picked up, started the trip and delivered it; a second job was marked failed (phone unreachable) and the dispatcher could retry or return it and assign another rider.
 
 ## Phase 4 steps (accounts: invite and password reset)
 
@@ -148,7 +149,6 @@ Last updated: 2026-11-20. Owner: Julia.
 - Public homepage: `/` still shows the "Design token test page". Build a real homepage (hero, what it does, how it works, contact) with only true statements, no fake numbers or logos. Until then it can redirect to `/login`.
 - Check which virtual environment is active: the prompt shows `(.venv)`, but the one made in the guide is `backend\venv`. Add `.venv/` to the root `.gitignore`.
 - Read the pytest warnings (about 34 so far, never checked).
-- Test D from the login throttle checks (6 wrong passwords in the browser) was never reported.
 
 ## What to give a new AI
 
