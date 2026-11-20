@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -93,6 +94,12 @@ export default function LoginPage() {
             Sign in
           </Button>
         </form>
+
+        <p className="mt-4 text-sm text-text-muted">
+          <Link href="/forgot-password" className="underline">
+            Forgot password?
+          </Link>
+        </p>
 
         {serverError && (
           <p role="alert" className="mt-4 text-sm text-danger">
