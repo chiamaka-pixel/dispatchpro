@@ -88,6 +88,10 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 6: Online (staging) database migrated (accounts.0002_invitation, Invitation table). First online admin for Billy Logistics created with the invite_admin command and the accept-invite page on the online site. Connection string removed from the terminal afterwards. Done 2026-11-20.
 - Step 7: Tested online: the admin invited a driver from the Team page, the driver created an account from the link and signed in. The Team link in the sidebar was missing at first because the change was not committed; fixed. Done 2026-11-20.
 - Step 9: Phone menu for admins and dispatchers (three-line button in the top bar below md width, same links as the sidebar, closes on link tap, Escape or tap outside; Team shown to admins only). Tested on a phone. Done 2026-11-20.
+- Step 10a: Homepage images (hero rider and handover) made with an AI image generator and saved in frontend/public/images. Placeholders only: check the generator's commercial-use terms before launch. Done 2026-11-21.
+- Step 10b: Contact form backend. New app apps/inquiries: ContactMessage model, public POST /api/v1/contact/, honeypot field "website", limit 10 per hour per IP, messages read in Django admin. 218 tests passed. Done 2026-11-21.
+- Step 10c: Homepage built in Next.js with Tailwind (hp- tokens), responsive layout, contact form wired to /api/public/contact. Checked tsc, lint, build. Done 2026-11-21 (online check still to do).
+
 
 ## Phase checklist
 
@@ -229,3 +233,7 @@ Code and documents:
 - The "forgot password" answer is the same for every email, but it may be a little slower when the email exists, because the email is sent. Not a risk for now, so look at it before real users.
 - The public doors (invitation look-up/accept, password reset) are limited per address, but Django sees one shared address from the Next.js server. All visitors share the 20 a minute limit. Pass the real visitor address (X-Forwarded-For with NUM_PROXIES) before real traffic. Same fix as the login limit.
 - Team page can only invite. There is no list of team members or pending invitations yet, no way to switch a user off, and no way to resend or cancel an invitation (inviting the same email again replaces the old link). Invitation links are shared by hand (WhatsApp or email); no email is sent automatically yet.
+- Contact form messages are only visible in Django admin. There is no email notification until an email service is chosen.
+- The contact door uses the same shared-IP limit as the other public doors (all visitors can look like one IP behind the proxy).
+- Homepage images are about 2 MB each and are AI placeholders. Compress them and check the licence before launch.
+- Homepage shows a public phone number, a WhatsApp card and an email. Confirm that 08105164653 is on WhatsApp, or remove the card.
