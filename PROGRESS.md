@@ -91,7 +91,9 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 10a: Homepage images (hero rider and handover) made with an AI image generator and saved in frontend/public/images. Placeholders only: check the generator's commercial-use terms before launch. Done 2026-11-21.
 - Step 10b: Contact form backend. New app apps/inquiries: ContactMessage model, public POST /api/v1/contact/, honeypot field "website", limit 10 per hour per IP, messages read in Django admin. 218 tests passed. Done 2026-11-21.
 - Step 10c: Homepage built in Next.js with Tailwind (hp- tokens), responsive layout, contact form wired to /api/public/contact. Checked tsc, lint, build. Done 2026-11-21 (online check still to do).
-
+- Step 11a: Public tracking door. GET /api/v1/public/track/<code>/ returns only status, company name, support phone and timeline. No phones, addresses, names or package details. Wrong guesses limited to 60 per hour per IP (only wrong guesses are counted because of the shared-IP issue). 6 tests passed. Done 2026-11-21.
+- Step 11b: Customer tracking pages /track and /track/<code> (Next.js, BFF route /api/public/track/[code]). tsc, lint and build passed. Done 2026-11-21 (online test with a real code still to do).
+- Step 11c: "Track delivery" link added to the homepage menu (desktop and phone). Done 2026-11-21.
 
 ## Phase checklist
 
@@ -237,3 +239,5 @@ Code and documents:
 - The contact door uses the same shared-IP limit as the other public doors (all visitors can look like one IP behind the proxy).
 - Homepage images are about 2 MB each and are AI placeholders. Compress them and check the licence before launch.
 - Homepage shows a public phone number, a WhatsApp card and an email. Confirm that 08105164653 is on WhatsApp, or remove the card.
+- Tracking pages are reachable only by typing the address. There is no link on the homepage yet.
+- Tracking codes are DP- plus 6 characters (about 887 million possibilities). Fine for now. The wrong-guess limit is shared by all visitors until the real client IP is used behind the proxy.
