@@ -207,3 +207,11 @@ FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000").rstrip("/
 DEFAULT_FROM_EMAIL = config(
     "DEFAULT_FROM_EMAIL", default="DispatchPro <no-reply@localhost>"
 )
+
+
+# --- Email notice for the homepage contact form (Resend web API) ---
+# Render's free plan blocks normal email ports, so we use Resend over HTTPS.
+# Values come from the environment. Empty key = no email is sent.
+RESEND_API_KEY = config("RESEND_API_KEY", default="")
+CONTACT_NOTIFY_EMAIL = config("CONTACT_NOTIFY_EMAIL", default="")
+RESEND_FROM = config("RESEND_FROM", default="DispatchPro <onboarding@resend.dev>")
