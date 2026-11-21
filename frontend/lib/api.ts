@@ -180,3 +180,23 @@ export function submitContact(input: ContactInput): Promise<{ message: string }>
     baseUrl: "",
   });
 }
+
+
+export type TrackEvent = { status: string; label: string; at: string };
+
+export type TrackResult = {
+  tracking_code: string;
+  status: string;
+  status_label: string;
+  company_name: string;
+  support_phone: string;
+  timeline: TrackEvent[];
+};
+
+// Public door: no login. Goes through our own Next.js route.
+export function trackDelivery(code: string) {
+  return apiFetch<TrackResult>(
+    `/api/public/track/${encodeURIComponent(code)}`,
+    { baseUrl: "" },
+  );
+}
