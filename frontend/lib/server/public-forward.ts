@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { ApiError, apiFetch } from "../api";
+import { visitorHeaders } from "./visitor";
 
 function errorResponse(
   code: string,
@@ -39,6 +40,7 @@ export async function forwardPublic(
     const data = await apiFetch<unknown>(djangoPath, {
       method: "POST",
       body: clean,
+      headers: visitorHeaders(request),
     });
     return NextResponse.json(data);
   } catch (error) {

@@ -216,3 +216,7 @@ DEFAULT_FROM_EMAIL = config(
 RESEND_API_KEY = config("RESEND_API_KEY", default="")
 CONTACT_NOTIFY_EMAIL = config("CONTACT_NOTIFY_EMAIL", default="")
 RESEND_FROM = config("RESEND_FROM", default="DispatchPro <onboarding@resend.dev>")
+
+# --- Shared secret between our website (Vercel) and this backend ---
+# Empty = the visitor-address header from the website is never trusted.
+BFF_SHARED_SECRET = config("BFF_SHARED_SECRET", default="")

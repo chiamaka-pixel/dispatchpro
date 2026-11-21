@@ -8,6 +8,7 @@ import {
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
 } from "../../../../lib/server/cookies";
+import { visitorHeaders } from "../../../../lib/server/visitor";
 
 function isCredentials(
   value: unknown,
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
     const tokens = await apiFetch<LoginTokens>("/auth/login/", {
       method: "POST",
       body: { email: body.email, password: body.password },
+      headers: visitorHeaders(request),
     });
     const me = await apiFetch<{ role: Role }>("/auth/me/", {
       token: tokens.access,

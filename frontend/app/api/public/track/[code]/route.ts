@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { ApiError, apiFetch } from "../../../../../lib/api";
+import { visitorHeaders } from "../../../../../lib/server/visitor";
 
 function errorResponse(code: string, message: string, status: number) {
   return NextResponse.json(
@@ -12,7 +13,7 @@ function errorResponse(code: string, message: string, status: number) {
 // Public door: looks up one delivery by its tracking code. No cookies are
 // sent and nobody is signed in. Django returns only safe fields.
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ code: string }> },
 ) {
   const { code } = await context.params;
@@ -27,6 +28,7 @@ export async function GET(
   try {
     const data = await apiFetch<unknown>(
       `/public/track/${encodeURIComponent(code)}/`,
+      { headers: visitorHeaders(request) },
     );
     return NextResponse.json(data, {
       headers: { "Cache-Control": "no-store" },

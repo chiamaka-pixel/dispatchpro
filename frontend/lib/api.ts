@@ -32,6 +32,8 @@ type RequestOptions = {
   token?: string;
   // Default is the Django API address. Use "" to call our own Next.js server.
   baseUrl?: string;
+  // Extra headers (our server uses this to pass on the visitor address).
+  headers?: Record<string, string>;
 };
 
 export async function apiFetch<T>(
@@ -50,6 +52,7 @@ export async function apiFetch<T>(
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
+  if (options.headers) Object.assign(headers, options.headers);
 
   let response: Response;
   try {

@@ -44,3 +44,33 @@ def test_different_real_addresses_have_separate_limits():
 def test_garbage_header_is_ignored():
     res = send(APIClient(), "not-an-address")
     assert res.status_code == 201
+
+def send_bff(client, ip, secret):
+    return client.post(
+        URL, GOOD, format="json", HTTP_X_BFF_SECRET=secret, HTTP_X_CLIENT_IP=ip
+    )
+
+
+def test_website_with_right_secret_gives_each_visitor_their_own_limit(settings):
+    settings.BFF_SHARED_SECRET = "secret-for-tests"
+    client = APIClient()
+    for _ in range(10):
+        assert send_bff(client, "198.51.100.7", "secret-for-tests").status_code == 201
+    assert send_bff(client, "198.51.100.7", "secret-for-tests").status_code == 429
+    assert send_bff(client, "198.51.100.8", "secret-for-tests").status_code == 201
+
+
+def test_wrong_secret_means_the_visitor_address_is_ignored(settings):
+    settings.BFF_SHARED_SECRET = "secret-for-tests"
+    client = APIClient()
+    for i in range(10):
+        assert send_bff(client, f"198.51.100.{i}", "wrong").status_code == 201
+    assert send_bff(client, "198.51.100.99", "wrong").status_code == 429
+
+
+def test_no_secret_configured_means_the_header_is_never_trusted(settings):
+    settings.BFF_SHARED_SECRET = ""
+    client = APIClient()
+    for i in range(10):
+        assert send_bff(client, f"198.51.100.{i}", "").status_code == 201
+    assert send_bff(client, "198.51.100.99", "").status_code == 429
