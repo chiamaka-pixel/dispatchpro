@@ -163,3 +163,20 @@ export function confirmPasswordReset(input: {
     baseUrl: "",
   });
 }
+
+export type ContactInput = {
+  name: string;
+  company: string;
+  contact: string;
+  message: string;
+  website: string;
+};
+
+// The homepage contact form. It talks to our own Next.js server.
+export function submitContact(input: ContactInput): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>("/api/public/contact", {
+    method: "POST",
+    body: input,
+    baseUrl: "",
+  });
+}

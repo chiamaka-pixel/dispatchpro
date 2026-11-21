@@ -80,3 +80,27 @@ body {
   --status-cancelled-fg: #a1a1aa;
   --status-cancelled-bg: #27272a;
 }
+
+/* Homepage only (prefix hp-). The app keeps its own colours above. */
+@theme {
+  --color-hp-amber: #f59e0b;
+  --color-hp-on-amber: #1b1b1d;
+  --color-hp-amber-container: #472a00;
+  --color-hp-on-amber-container: #ffddb8;
+  --color-hp-surface: #121214;
+  --color-hp-surface-low: #1b1b1d;
+  --color-hp-surface-mid: #242427;
+  --color-hp-text: #f3f0f2;
+  --color-hp-text-muted: #acaaad;
+  --color-hp-outline: #474649;
+  --color-hp-line: #303032;
+  --color-hp-success-container: #003915;
+  --color-hp-on-success-container: #6bff8f;
+  --color-hp-error: #ff5451;
+}
+
+@theme inline {
+  --font-hp-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-hp-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-hp-mono: var(--font-spline), ui-monospace, monospace;
+}
