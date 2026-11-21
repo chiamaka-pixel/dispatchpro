@@ -11,6 +11,7 @@ const LINKS = [
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#contact", label: "Contact" },
+  { href: "/track", label: "Track delivery" },
 ];
 
 export function SiteHeader() {
