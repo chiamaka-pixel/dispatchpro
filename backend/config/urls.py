@@ -15,4 +15,5 @@ urlpatterns = [
     path("api/v1/", include(router.urls)),
     path("api/v1/", include("apps.jobs.urls")),
     path("api/v1/", include("apps.fleet.urls")),
+    path("api/v1/contact/", include("apps.inquiries.urls")),
 ]
