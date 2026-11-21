@@ -94,6 +94,12 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 11a: Public tracking door. GET /api/v1/public/track/<code>/ returns only status, company name, support phone and timeline. No phones, addresses, names or package details. Wrong guesses limited to 60 per hour per IP (only wrong guesses are counted because of the shared-IP issue). 6 tests passed. Done 2026-11-21.
 - Step 11b: Customer tracking pages /track and /track/<code> (Next.js, BFF route /api/public/track/[code]). tsc, lint and build passed. Done 2026-11-21 (online test with a real code still to do).
 - Step 11c: "Track delivery" link added to the homepage menu (desktop and phone). Done 2026-11-21.
+- Step 12a: Email notice for the contact form. New apps/inquiries/notify.py sends an email through Resend's web API (Render free blocks normal SMTP ports). Needs RESEND_API_KEY and CONTACT_NOTIFY_EMAIL in Render's environment. No key means no email. A failed email never loses the message. 9 contact tests passed. Code pushed 2026-11-21 (key and online test still to do).
+- Step 12b: Public health address GET /api/v1/health/ (returns {"status":"ok"}, no database, no private data). 2 tests passed. Online check passed 2026-11-21. Used for a free uptime monitor (UptimeRobot, 5 minute checks) to stop the Render free server sleeping. Render free allows 750 hours per month for ALL free web services together, so only one can be kept awake.
+- Step 12c: Online safety check. A non-existent page on the backend shows a plain "Not Found" (DEBUG is off). Settings reviewed: DEBUG default False, secure cookies on, HTTPS redirect on, HSTS 3600 (low on purpose, raise before real customers). Done 2026-11-21.
+- Step 12d: Online data check (read-only). 5 users, 3 test jobs, 4 contact messages. Decision: keep company 1 (Billy Logistics) as the demo company. Do not delete test jobs, because history is permanent and companies are separate. Each real customer gets a NEW company. Done 2026-11-21.
+- Step 13a: Team management backend. Admin-only addresses under /api/v1/team/: list people, deactivate and reactivate, list pending invitations, make a new invitation link (old link stops working). Rules: cannot deactivate yourself; cannot deactivate a driver with a job in progress; only own company. Deactivated people cannot log in and old access tokens are rejected. 12 new tests, 242 passed in total. Done 2026-11-22.
+- Step 13b: Team page screen. The website pipe now allows the word "team" (Django still checks admin). New components team-members.tsx (people list with Active/Deactivated, Deactivate with "Are you sure?", Reactivate) and pending-invitations.tsx (waiting invitations, New link, Copy link). tsc, lint and build passed. Done 2026-11-22 (online test still to do).
 
 ## Phase checklist
 
@@ -241,3 +247,7 @@ Code and documents:
 - Homepage shows a public phone number, a WhatsApp card and an email. Confirm that 08105164653 is on WhatsApp, or remove the card.
 - Tracking pages are reachable only by typing the address. There is no link on the homepage yet.
 - Tracking codes are DP- plus 6 characters (about 887 million possibilities). Fine for now. The wrong-guess limit is shared by all visitors until the real client IP is used behind the proxy.
+- Contact notice emails go through Resend's free test sender, which can only deliver to the Resend account's own email. Password-reset and invitation emails to other people need our own domain verified in Resend. Render free also blocks normal SMTP.
+- Render free sleeps after 15 minutes with no traffic and takes about 1 minute to wake up. If more than one free Render web service is kept awake, the 750 free hours per month can run out and all free services are suspended.
+- Free-plan hosting is for a demo or pilot only. Paid hosting and backups are needed before depending on it every day.
+- Team list is not paged (fine for small companies). The invitations list does not refresh by itself after the invite form creates one: press Refresh.
