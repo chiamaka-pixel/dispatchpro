@@ -1,4 +1,6 @@
 import { InviteForm } from "../../../components/dispatch/invite-form";
+import { PendingInvitations } from "../../../components/dispatch/pending-invitations";
+import { TeamMembers } from "../../../components/dispatch/team-members";
 import { requireUser } from "../../../lib/server/session";
 
 export default async function TeamPage() {
@@ -14,6 +16,8 @@ export default async function TeamPage() {
         </p>
       </div>
       <InviteForm />
+      <TeamMembers />
+      <PendingInvitations />
     </div>
   );
 }

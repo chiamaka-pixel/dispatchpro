@@ -13,7 +13,7 @@ import {
 } from "../../../../lib/server/cookies";
 
 // The browser may reach only these parts of the API through this pipe.
-const ALLOWED_FIRST_SEGMENTS = new Set(["jobs", "drivers", "driver"]);
+const ALLOWED_FIRST_SEGMENTS = new Set(["jobs", "drivers", "driver", "team"]);
 // Plus these exact addresses. Nothing else under "auth" is reachable.
 const ALLOWED_EXACT_PATHS = new Set(["auth/invitations"]);
 const SAFE_SEGMENT = /^[A-Za-z0-9_-]+$/;
