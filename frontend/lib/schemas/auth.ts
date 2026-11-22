@@ -46,3 +46,16 @@ export const acceptInviteSchema = z
   });
 
 export type AcceptInviteValues = z.infer<typeof acceptInviteSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    current: z.string().min(1, "Enter your current password."),
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirm: z.string().min(1, "Type the new password again."),
+  })
+  .refine((values) => values.password === values.confirm, {
+    message: "The two passwords do not match.",
+    path: ["confirm"],
+  });
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

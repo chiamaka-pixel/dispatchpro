@@ -15,7 +15,7 @@ import {
 // The browser may reach only these parts of the API through this pipe.
 const ALLOWED_FIRST_SEGMENTS = new Set(["jobs", "drivers", "driver", "team"]);
 // Plus these exact addresses. Nothing else under "auth" is reachable.
-const ALLOWED_EXACT_PATHS = new Set(["auth/invitations"]);
+const ALLOWED_EXACT_PATHS = new Set(["auth/invitations", "auth/change-password"]);
 const SAFE_SEGMENT = /^[A-Za-z0-9_-]+$/;
 
 function problem(status: number, code: string, message: string) {
