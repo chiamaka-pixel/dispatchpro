@@ -110,7 +110,7 @@ Last updated: 2026-11-20. Owner: Julia.
 Online test passed 2026-11-22: reset with the old password shows "You cannot use your old password...", then a different password works.
 - Step 18a: Change my password, backend. POST /api/v1/auth/change-password/ (any signed-in person): checks the current password, refuses the same password, applies the strength rules, limited to 10 tries per hour per person. A wrong current password gives 400 (not 401, so the website does not sign the person out). 6 tests. Pushed 2026-11-22. Screen still to do.
 - Step 18b: Change-my-password screen (website). Page at /dispatch/account for admins and dispatchers, form with current, new and repeat password, "My account" link in the menu, pipe allow-list now includes auth/change-password. Tested online: password change works.
-
+- Step 18c: Driver "My account" link on My jobs page, and /driver/account now checks the role (drivers only). Dispatcher and driver both tested online: role checks work, password change works. Change-my-password feature is finished for all roles.
 
 
 ## Phase checklist
