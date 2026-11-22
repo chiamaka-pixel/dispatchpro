@@ -23,6 +23,12 @@ export function SiteFooter() {
               {link.label}
             </a>
           ))}
+          <Link href="/track" className="text-[13px] leading-5 text-hp-text-muted transition-colors hover:text-hp-text">
+            Track delivery
+          </Link>
+          <Link href="/privacy" className="text-[13px] leading-5 text-hp-text-muted transition-colors hover:text-hp-text">
+            Privacy
+          </Link>
           <Link
             href="/login"
             className="text-[13px] leading-5 text-hp-text-muted transition-colors hover:text-hp-text"
