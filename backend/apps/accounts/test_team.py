@@ -227,3 +227,62 @@ def test_renew_when_email_already_has_account(as_admin, admin, company):
     res = as_admin.post(f"{TEAM}invitations/{invitation.pk}/renew/")
     assert res.status_code == 409
     assert res.data["code"] == "cannot_invite"
+
+# ---------- reset link ----------
+
+NEW_PASSWORD = "a-Very-Strong-pass-456"
+CONFIRM = "/api/v1/auth/password-reset/confirm/"
+
+
+def test_admin_makes_a_reset_link_that_works_once(as_admin, driver):
+    res = as_admin.post(f"{TEAM}{driver.pk}/reset-link/")
+    assert res.status_code == 201
+    assert res.data["valid_minutes"] == 60
+    body = {
+        "uid": res.data["uid"],
+        "token": res.data["token"],
+        "password": NEW_PASSWORD,
+    }
+    assert APIClient().post(CONFIRM, body, format="json").status_code == 200
+
+    again = APIClient().post(CONFIRM, body, format="json")
+    assert again.status_code == 400
+    assert again.data["code"] == "invalid_reset_link"
+
+    login = APIClient().post(
+        "/api/v1/auth/login/",
+        {"email": driver.email, "password": NEW_PASSWORD},
+        format="json",
+    )
+    assert login.status_code == 200
+
+
+def test_dispatcher_cannot_make_reset_links(dispatcher, driver):
+    client = APIClient()
+    client.force_authenticate(dispatcher)
+    assert client.post(f"{TEAM}{driver.pk}/reset-link/").status_code == 403
+
+
+def test_cannot_make_a_reset_link_for_yourself(as_admin, admin):
+    res = as_admin.post(f"{TEAM}{admin.pk}/reset-link/")
+    assert res.status_code == 409
+    assert res.data["code"] == "cannot_reset_self"
+
+
+def test_cannot_make_a_reset_link_for_another_admin(as_admin, company):
+    other_admin = make_user(company, "admin2@example.com", "admin")
+    res = as_admin.post(f"{TEAM}{other_admin.pk}/reset-link/")
+    assert res.status_code == 409
+    assert res.data["code"] == "cannot_reset_admin"
+
+
+def test_cannot_make_a_reset_link_for_a_deactivated_person(as_admin, dispatcher):
+    assert as_admin.post(f"{TEAM}{dispatcher.pk}/deactivate/").status_code == 200
+    res = as_admin.post(f"{TEAM}{dispatcher.pk}/reset-link/")
+    assert res.status_code == 409
+    assert res.data["code"] == "person_inactive"
+
+
+def test_reset_link_for_other_company_person_is_not_found(as_admin, other_company):
+    stranger = make_user(other_company, "stranger2@example.com", "dispatcher")
+    assert as_admin.post(f"{TEAM}{stranger.pk}/reset-link/").status_code == 404
