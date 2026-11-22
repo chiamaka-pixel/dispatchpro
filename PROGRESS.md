@@ -100,6 +100,9 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 12d: Online data check (read-only). 5 users, 3 test jobs, 4 contact messages. Decision: keep company 1 (Billy Logistics) as the demo company. Do not delete test jobs, because history is permanent and companies are separate. Each real customer gets a NEW company. Done 2026-11-21.
 - Step 13a: Team management backend. Admin-only addresses under /api/v1/team/: list people, deactivate and reactivate, list pending invitations, make a new invitation link (old link stops working). Rules: cannot deactivate yourself; cannot deactivate a driver with a job in progress; only own company. Deactivated people cannot log in and old access tokens are rejected. 12 new tests, 242 passed in total. Done 2026-11-22.
 - Step 13b: Team page screen. The website pipe now allows the word "team" (Django still checks admin). New components team-members.tsx (people list with Active/Deactivated, Deactivate with "Are you sure?", Reactivate) and pending-invitations.tsx (waiting invitations, New link, Copy link). tsc, lint and build passed. Done 2026-11-22 (online test still to do).
+- Step 14a: Rate limits cannot be faked. New middleware config/client_ip.py trusts only the LAST address in X-Forwarded-For (added by Render) and ignores the rest, so a visitor cannot dodge limits by writing fake addresses in that header. 3 new tests. Done 2026-11-22.
+- Step 14b: Real visitor address for the limits. The website adds X-Client-IP and X-BFF-Secret to calls on the three public doors (login, public forms, tracking). Django trusts the address only if the secret matches BFF_SHARED_SECRET (set in Render and Vercel, never in git). With no secret set, the old behaviour stays. 3 new tests. Code pushed 2026-11-22. Secret set in Render and Vercel. Online check passed 2026-11-22: the saved contact message address matched the phone's real address.
+
 
 ## Phase checklist
 
