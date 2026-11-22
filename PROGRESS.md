@@ -105,7 +105,9 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 13c: Team page online test passed 2026-11-22 (people list, deactivate and reactivate, driver message, waiting invitations and New link, deactivated person cannot log in).
 - Step 15a: Privacy notice page /privacy (plain language, describes what the service really does: contact form, accounts, deliveries, tracking page, IP address for abuse limits, providers outside Nigeria). The owner name is the OPERATOR line in app/privacy/page.tsx. Read and approved by Julia 2026-11-22. A Nigerian lawyer must check it, and whether DispatchPro must register with the Nigeria Data Protection Commission, before real customers.
 - Step 16: Practice run with a pretend company ("Practice Express Ltd") passed 2026-11-22: company created in admin, admin invited with invite_admin, admin accepted, invited a dispatcher and a driver, a full delivery with tracking, and separation from Billy Logistics confirmed. Checklist saved in docs/NEW_CUSTOMER_CHECKLIST.md.
-
+- Step 17: Admin "Reset password link" for dispatchers and drivers. Backend POST /api/v1/team/<id>/reset-link/ (admin only, own company, not self, not admins, not deactivated people, limited per hour; 6 tests) and a button on the Team page with a link box and Copy link. The link is the same kind as the forgot-password link: works once, expires in 1 hour. Pushed 2026-11-22. Online test still to do.
+- Step 17b: Reset refuses the old password. In the confirm step of password reset (forgot-password links and admin reset links), a new password equal to the current one is refused with "You cannot use your old password. Please choose a different one." (code weak_password, so the page already shows it). The link stays valid for another try. 2 new tests. Found by Julia in the online test 2026-11-22. Pushed 2026-11-22.
+Online test passed 2026-11-22: reset with the old password shows "You cannot use your old password...", then a different password works.
 
 ## Phase checklist
 
@@ -259,3 +261,4 @@ Code and documents:
 - Team list is not paged (fine for small companies). The invitations list does not refresh by itself after the invite form creates one: press Refresh.
 - Privacy notice is a plain starting point, not legal advice. Before real customers: lawyer check, decide whether registration with the Nigeria Data Protection Commission is needed, and set the OPERATOR name in app/privacy/page.tsx.
 - No in-app way to reset or change a password for people whose email cannot receive reset mail. For now the owner runs changepassword in the Neon terminal (see the checklist). Planned: admin "reset link" button on the Team page, and a change-password screen.
+- Admins can make reset links for dispatchers and drivers. Admin passwords are still reset by the platform owner (changepassword in the Neon terminal). There is no "change my password" screen yet for signed-in people.
