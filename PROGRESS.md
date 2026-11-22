@@ -104,6 +104,8 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 14b: Real visitor address for the limits. The website adds X-Client-IP and X-BFF-Secret to calls on the three public doors (login, public forms, tracking). Django trusts the address only if the secret matches BFF_SHARED_SECRET (set in Render and Vercel, never in git). With no secret set, the old behaviour stays. 3 new tests. Code pushed 2026-11-22. Secret set in Render and Vercel. Online check passed 2026-11-22: the saved contact message address matched the phone's real address.
 - Step 13c: Team page online test passed 2026-11-22 (people list, deactivate and reactivate, driver message, waiting invitations and New link, deactivated person cannot log in).
 - Step 15a: Privacy notice page /privacy (plain language, describes what the service really does: contact form, accounts, deliveries, tracking page, IP address for abuse limits, providers outside Nigeria). The owner name is the OPERATOR line in app/privacy/page.tsx. Read and approved by Julia 2026-11-22. A Nigerian lawyer must check it, and whether DispatchPro must register with the Nigeria Data Protection Commission, before real customers.
+- Step 16: Practice run with a pretend company ("Practice Express Ltd") passed 2026-11-22: company created in admin, admin invited with invite_admin, admin accepted, invited a dispatcher and a driver, a full delivery with tracking, and separation from Billy Logistics confirmed. Checklist saved in docs/NEW_CUSTOMER_CHECKLIST.md.
+
 
 ## Phase checklist
 
@@ -256,3 +258,4 @@ Code and documents:
 - Free-plan hosting is for a demo or pilot only. Paid hosting and backups are needed before depending on it every day.
 - Team list is not paged (fine for small companies). The invitations list does not refresh by itself after the invite form creates one: press Refresh.
 - Privacy notice is a plain starting point, not legal advice. Before real customers: lawyer check, decide whether registration with the Nigeria Data Protection Commission is needed, and set the OPERATOR name in app/privacy/page.tsx.
+- No in-app way to reset or change a password for people whose email cannot receive reset mail. For now the owner runs changepassword in the Neon terminal (see the checklist). Planned: admin "reset link" button on the Team page, and a change-password screen.
