@@ -102,7 +102,8 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 13b: Team page screen. The website pipe now allows the word "team" (Django still checks admin). New components team-members.tsx (people list with Active/Deactivated, Deactivate with "Are you sure?", Reactivate) and pending-invitations.tsx (waiting invitations, New link, Copy link). tsc, lint and build passed. Done 2026-11-22 (online test still to do).
 - Step 14a: Rate limits cannot be faked. New middleware config/client_ip.py trusts only the LAST address in X-Forwarded-For (added by Render) and ignores the rest, so a visitor cannot dodge limits by writing fake addresses in that header. 3 new tests. Done 2026-11-22.
 - Step 14b: Real visitor address for the limits. The website adds X-Client-IP and X-BFF-Secret to calls on the three public doors (login, public forms, tracking). Django trusts the address only if the secret matches BFF_SHARED_SECRET (set in Render and Vercel, never in git). With no secret set, the old behaviour stays. 3 new tests. Code pushed 2026-11-22. Secret set in Render and Vercel. Online check passed 2026-11-22: the saved contact message address matched the phone's real address.
-
+- Step 13c: Team page online test passed 2026-11-22 (people list, deactivate and reactivate, driver message, waiting invitations and New link, deactivated person cannot log in).
+- Step 15a: Privacy notice page /privacy (plain language, describes what the service really does: contact form, accounts, deliveries, tracking page, IP address for abuse limits, providers outside Nigeria). The owner name is the OPERATOR line in app/privacy/page.tsx. Read and approved by Julia 2026-11-22. A Nigerian lawyer must check it, and whether DispatchPro must register with the Nigeria Data Protection Commission, before real customers.
 
 ## Phase checklist
 
@@ -254,3 +255,4 @@ Code and documents:
 - Render free sleeps after 15 minutes with no traffic and takes about 1 minute to wake up. If more than one free Render web service is kept awake, the 750 free hours per month can run out and all free services are suspended.
 - Free-plan hosting is for a demo or pilot only. Paid hosting and backups are needed before depending on it every day.
 - Team list is not paged (fine for small companies). The invitations list does not refresh by itself after the invite form creates one: press Refresh.
+- Privacy notice is a plain starting point, not legal advice. Before real customers: lawyer check, decide whether registration with the Nigeria Data Protection Commission is needed, and set the OPERATOR name in app/privacy/page.tsx.
