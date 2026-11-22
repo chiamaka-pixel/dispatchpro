@@ -108,7 +108,7 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 17: Admin "Reset password link" for dispatchers and drivers. Backend POST /api/v1/team/<id>/reset-link/ (admin only, own company, not self, not admins, not deactivated people, limited per hour; 6 tests) and a button on the Team page with a link box and Copy link. The link is the same kind as the forgot-password link: works once, expires in 1 hour. Pushed 2026-11-22. Online test still to do.
 - Step 17b: Reset refuses the old password. In the confirm step of password reset (forgot-password links and admin reset links), a new password equal to the current one is refused with "You cannot use your old password. Please choose a different one." (code weak_password, so the page already shows it). The link stays valid for another try. 2 new tests. Found by Julia in the online test 2026-11-22. Pushed 2026-11-22.
 Online test passed 2026-11-22: reset with the old password shows "You cannot use your old password...", then a different password works.
-
+- Step 18a: Change my password, backend. POST /api/v1/auth/change-password/ (any signed-in person): checks the current password, refuses the same password, applies the strength rules, limited to 10 tries per hour per person. A wrong current password gives 400 (not 401, so the website does not sign the person out). 6 tests. Pushed 2026-11-22. Screen still to do.
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
