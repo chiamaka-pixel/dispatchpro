@@ -83,3 +83,19 @@ export function renewInvitation(id: number): Promise<RenewResult> {
     baseUrl: "",
   });
 }
+
+export type ResetLinkResult = {
+  email: string;
+  uid: string;
+  token: string;
+  valid_minutes: number;
+};
+
+// An admin makes a one-time reset link for a dispatcher or a driver.
+export function resetMemberLink(id: number): Promise<ResetLinkResult> {
+  return apiFetch<ResetLinkResult>(`/api/backend/team/${id}/reset-link/`, {
+    method: "POST",
+    body: {},
+    baseUrl: "",
+  });
+}

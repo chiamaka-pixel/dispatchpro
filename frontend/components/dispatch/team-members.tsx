@@ -7,8 +7,11 @@ import {
   deactivateMember,
   listTeam,
   reactivateMember,
+  resetMemberLink,
   type TeamMember,
 } from "../../lib/team-api";
+
+type ResetBox = { name: string; link: string; minutes: number };
 
 type State =
   | { kind: "loading" }
@@ -26,12 +29,18 @@ function friendlyError(error: unknown): string {
   if (error instanceof ApiError) {
     if (
       error.code === "cannot_deactivate_self" ||
-      error.code === "driver_has_jobs"
+      error.code === "driver_has_jobs" ||
+      error.code === "cannot_reset_admin" ||
+      error.code === "cannot_reset_self" ||
+      error.code === "person_inactive"
     ) {
       return error.message;
     }
     if (error.status === 403) return "Only company admins can manage the team.";
     if (error.status === 401) return "Please sign in again.";
+    if (error.status === 429) {
+      return "You have made many links. Please wait a while and try again.";
+    }
     if (error.status === 404) {
       return "This person was not found. Refresh the list and try again.";
     }
@@ -48,6 +57,8 @@ export function TeamMembers() {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [resetFor, setResetFor] = useState<ResetBox | null>(null);
+  const [copyNote, setCopyNote] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +74,34 @@ export function TeamMembers() {
       cancelled = true;
     };
   }, [version]);
+
+  async function makeResetLink(member: TeamMember) {
+    setProblem(null);
+    setCopyNote(null);
+    setBusyId(member.id);
+    try {
+      const result = await resetMemberLink(member.id);
+      // The link is built here from the address the admin is using.
+      setResetFor({
+        name: member.full_name || member.email,
+        link: `${window.location.origin}/reset-password/${result.uid}/${result.token}`,
+        minutes: result.valid_minutes,
+      });
+    } catch (error) {
+      setProblem(friendlyError(error));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function copyLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopyNote("Copied.");
+    } catch {
+      setCopyNote("Could not copy. Select the link and copy it yourself.");
+    }
+  }
 
   async function change(member: TeamMember, action: "deactivate" | "reactivate") {
     setProblem(null);
@@ -159,6 +198,19 @@ export function TeamMembers() {
                   </p>
                 </div>
 
+                {!member.is_you &&
+                  member.is_active &&
+                  (member.role === "dispatcher" || member.role === "driver") &&
+                  confirmId !== member.id && (
+                    <button
+                      type="button"
+                      disabled={busyId === member.id}
+                      onClick={() => makeResetLink(member)}
+                      className="min-h-11 shrink-0 rounded-md border border-border px-4 text-base text-text hover:bg-bg disabled:opacity-60"
+                    >
+                      Reset password link
+                    </button>
+                  )}
                 {!member.is_you && (
                   <div className="shrink-0">
                     {member.is_active ? (
@@ -213,6 +265,44 @@ export function TeamMembers() {
             );
           })}
         </ul>
+      )}
+    {resetFor && (
+        <div
+          aria-live="polite"
+          className="space-y-3 rounded-xl border border-border bg-surface p-6"
+        >
+          <h3 className="text-lg font-semibold text-text">Reset link ready</h3>
+          <p className="text-sm text-text">
+            Send this link to <strong>{resetFor.name}</strong>. It works once and
+            expires in {resetFor.minutes} minutes. Then they choose a new
+            password.
+          </p>
+          <input
+            readOnly
+            value={resetFor.link}
+            aria-label="Password reset link"
+            onFocus={(event) => event.currentTarget.select()}
+            className="min-h-11 w-full rounded-md border border-border bg-bg px-3 text-sm text-text"
+          />
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => copyLink(resetFor.link)}
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-base font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+            >
+              Copy link
+            </button>
+            {copyNote && (
+              <span role="status" className="text-sm text-text-muted">
+                {copyNote}
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-text-muted">
+            This link is shown only now. If you lose it, press Reset password
+            link again.
+          </p>
+        </div>
       )}
     </section>
   );
