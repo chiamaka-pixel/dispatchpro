@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DriverJobList } from "../../components/driver/driver-job-list";
 import { LogoutButton } from "../../components/logout-button";
 import { requireUser } from "../../lib/server/session";
@@ -14,7 +15,15 @@ export default async function DriverPage() {
             Signed in as {user.full_name || user.email}
           </p>
         </div>
-        <LogoutButton />
+        <div className="flex items-center gap-3">
+          <Link
+            href="/driver/account"
+            className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-muted underline hover:text-text"
+          >
+            My account
+          </Link>
+          <LogoutButton />
+        </div>
       </header>
       <DriverJobList />
     </main>
