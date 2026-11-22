@@ -109,6 +109,10 @@ Last updated: 2026-11-20. Owner: Julia.
 - Step 17b: Reset refuses the old password. In the confirm step of password reset (forgot-password links and admin reset links), a new password equal to the current one is refused with "You cannot use your old password. Please choose a different one." (code weak_password, so the page already shows it). The link stays valid for another try. 2 new tests. Found by Julia in the online test 2026-11-22. Pushed 2026-11-22.
 Online test passed 2026-11-22: reset with the old password shows "You cannot use your old password...", then a different password works.
 - Step 18a: Change my password, backend. POST /api/v1/auth/change-password/ (any signed-in person): checks the current password, refuses the same password, applies the strength rules, limited to 10 tries per hour per person. A wrong current password gives 400 (not 401, so the website does not sign the person out). 6 tests. Pushed 2026-11-22. Screen still to do.
+- Step 18b: Change-my-password screen (website). Page at /dispatch/account for admins and dispatchers, form with current, new and repeat password, "My account" link in the menu, pipe allow-list now includes auth/change-password. Tested online: password change works.
+
+
+
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
