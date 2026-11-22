@@ -99,3 +99,7 @@ class Invitation(models.Model):
 
     def __str__(self) -> str:
         return f"Invitation for {self.email} (company {self.company_id})"
+
+
+# Connect the watcher that ends old login tickets (see signals.py).
+from . import signals  # noqa: E402,F401

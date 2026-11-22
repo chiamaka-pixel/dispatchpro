@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.accounts",        
     "apps.jobs",
     "apps.inquiries",
+    "rest_framework_simplejwt.token_blacklist",
 ]
 
 MIDDLEWARE = [

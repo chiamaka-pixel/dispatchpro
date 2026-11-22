@@ -8,12 +8,14 @@ from .invitation_views import (
 )
 from .change_password import ChangePasswordView
 from .password_reset_views import PasswordResetConfirmView, PasswordResetRequestView
+from .logout import LogoutView
 from .views import LoginView, MeView
 
 urlpatterns = [
     path("login/", LoginView.as_view(), name="auth-login"),
     path("refresh/", TokenRefreshView.as_view(), name="auth-refresh"),
     path("me/", MeView.as_view(), name="auth-me"),
+    path("logout/", LogoutView.as_view(), name="auth-logout"),
     path("change-password/", ChangePasswordView.as_view(), name="auth-change-password"),
     path("invitations/", InvitationCreateView.as_view(), name="invitation-create"),
     path(
