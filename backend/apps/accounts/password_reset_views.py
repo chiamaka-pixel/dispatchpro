@@ -69,6 +69,13 @@ class PasswordResetConfirmView(APIView):
         except DjangoValidationError as error:
             return _error("weak_password", " ".join(error.messages))
 
+        if user.check_password(data["password"]):
+            # Same code as other password errors, so the page already shows the message.
+            return _error(
+                "weak_password",
+                "You cannot use your old password. Please choose a different one.",
+            )
+
         user.set_password(data["password"])
         user.save(update_fields=["password"])
         return Response({"message": "Your password has been changed."})
