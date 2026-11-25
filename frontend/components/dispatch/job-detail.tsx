@@ -69,9 +69,11 @@ function Timeline({ events }: { events: JobEvent[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={event.to_status} />
             <span className="text-sm text-text-muted">
-              {event.from_status === null
+              {!event.from_status
                 ? "Job created"
-                : `from ${statusLabel(event.from_status)}`}
+                : event.from_status === event.to_status
+                  ? "Details edited"
+                  : `from ${statusLabel(event.from_status)}`}
             </span>
           </div>
           <p className="mt-1 text-sm text-text-muted">

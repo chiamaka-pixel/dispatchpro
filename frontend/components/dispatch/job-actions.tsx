@@ -15,6 +15,7 @@ import type { StatusInput } from "../../lib/jobs-api";
 import type { JobDetail } from "../../lib/types/jobs";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
+import { EditJobForm } from "./edit-job-form";
 
 const FIELD =
   "w-full rounded-md border border-border bg-bg px-3 py-2 text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -287,7 +288,10 @@ function StatusForm({
 
 export function JobActions({ job }: { job: JobDetail }) {
   const [open, setOpen] = useState<JobAction | null>(null);
+  const [editing, setEditing] = useState(false);
   const actions = allowedActions(job.status);
+  // Facts can be fixed only until the rider has accepted the job.
+  const canEdit = job.status === "pending" || job.status === "assigned";
   // A cancelled job is final. The way forward is a fresh job with the same details.
   if (job.status === "cancelled") {
     return (
@@ -315,6 +319,23 @@ export function JobActions({ job }: { job: JobDetail }) {
           {BUTTONS[action].label}
         </button>
       ))}
+
+      {canEdit && (
+        <>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className={STYLES.neutral}
+          >
+            Edit job
+          </button>
+          <Modal open={editing} title="Edit job" onClose={() => setEditing(false)}>
+            {editing && (
+              <EditJobForm job={job} onClose={() => setEditing(false)} />
+            )}
+          </Modal>
+        </>
+      )}
 
       {/* The box content exists only while open, so it starts fresh each time. */}
       {actions.includes("assign") && (

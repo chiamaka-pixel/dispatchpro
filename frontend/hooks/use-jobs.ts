@@ -12,6 +12,7 @@ import {
   assignJob,
   changeJobStatus,
   createJob,
+  editJob,
   fetchDrivers,
   fetchJob,
   fetchJobSummary,
@@ -19,7 +20,7 @@ import {
   type AssignInput,
   type StatusInput,
 } from "../lib/jobs-api";
-import type { JobPayload } from "../lib/schemas/job";
+import type { JobEditPayload, JobPayload } from "../lib/schemas/job";
 import type { JobDetail } from "../lib/types/jobs";
 
 // The board refreshes itself (ARCHITECTURE.md section 9), and again when the
@@ -98,4 +99,8 @@ export function useAssignJob(id: number) {
 
 export function useChangeJobStatus(id: number) {
   return useJobUpdate(id, (input: StatusInput) => changeJobStatus(id, input));
+}
+
+export function useEditJob(id: number) {
+  return useJobUpdate(id, (input: JobEditPayload) => editJob(id, input));
 }

@@ -95,3 +95,19 @@ export function toPayload(values: JobFormValues): JobPayload {
     ...(fee ? { delivery_fee: fee } : {}),
   };
 }
+
+// Exactly what we send to POST /jobs/<id>/edit/. Empty boxes are sent as null,
+// so a distance or a fee can be cleared. Django records every real change.
+export type JobEditPayload = Omit<JobPayload, "distance_km" | "delivery_fee"> & {
+  distance_km: string | null;
+  delivery_fee: string | null;
+};
+
+export function toEditPayload(values: JobFormValues): JobEditPayload {
+  const { distance_km, delivery_fee, ...rest } = toPayload(values);
+  return {
+    ...rest,
+    distance_km: distance_km ?? null,
+    delivery_fee: delivery_fee ?? null,
+  };
+}

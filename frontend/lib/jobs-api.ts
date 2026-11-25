@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import type { JobPayload } from "./schemas/job";
+import type { JobEditPayload, JobPayload } from "./schemas/job";
 import type { Driver, Job, JobDetail, JobSummary, Page } from "./types/jobs";
 
 // baseUrl "" means: ask our own Next.js server, which adds the token.
@@ -57,4 +57,13 @@ export function changeJobStatus(
 // The signed-in driver's own jobs (newest first, first page only).
 export function fetchDriverJobs(): Promise<Page<Job>> {
   return apiFetch<Page<Job>>("/api/backend/driver/jobs/", OWN_SERVER);
+}
+
+// Fix the facts of a Pending or Assigned job. Django writes a history line.
+export function editJob(id: number, input: JobEditPayload): Promise<JobDetail> {
+  return apiFetch<JobDetail>(`/api/backend/jobs/${id}/edit/`, {
+    ...OWN_SERVER,
+    method: "POST",
+    body: input,
+  });
 }
