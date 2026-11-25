@@ -53,6 +53,14 @@ export function ChangePasswordForm() {
       });
       reset();
       setDone(true);
+      // Django cancelled every old ticket, so sign out here and go to login.
+      window.setTimeout(async () => {
+        try {
+          await fetch("/api/session/logout", { method: "POST" });
+        } finally {
+          window.location.assign("/login");
+        }
+      }, 2000);
     } catch (error) {
       setProblem(problemFor(error));
     }
@@ -98,7 +106,7 @@ export function ChangePasswordForm() {
 
       {done && (
         <p role="status" className="mt-4 text-sm text-success">
-          Your password has been changed.
+          Your password has been changed. Taking you to sign in with the new password...
         </p>
       )}
       {problem && (
