@@ -115,7 +115,7 @@ Online test passed 2026-11-22: reset with the old password shows "You cannot use
 - Step 19b: Website logout now cancels the long ticket in Django (waits 4 seconds at most, then signs out anyway). Changing the password shows a message, signs you out and opens the login page. Tested online: logout, password change, new password works, old password fails, wrong current password does not sign out. Login-ticket work finished.
 - Step 20a: Privacy note under the contact form (one sentence with a link to /privacy). Only the note and one import were added; the form itself is unchanged.
 - Step 21a: Reports backend. GET /api/v1/reports/summary/ (admin only, own company only, optional date_from/date_to, default last 7 days, max 1 year). Returns total jobs, count per status, delivery rate, per-driver counts, failure reasons, delivered distance. 11 tests. No money yet: jobs have no fee field. Report screen (website) still to do.
-
+- Step 21b: Reports screen (website). Admin-only page /dispatch/reports with date range (empty = last 7 days), number cards, jobs by status, jobs per driver, failure reasons, friendly empty messages. "Reports" menu item for admins only; pipe allow-list includes reports. Tested online as admin and dispatcher. No money yet (jobs have no fee field).
 
 ## Phase checklist
 
