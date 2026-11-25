@@ -46,6 +46,18 @@ export const jobSchema = z.object({
       (value) => value === "" || Number(value) <= 9999,
       "Distance must be 9999 km or less",
     ),
+  // Optional money in naira: an empty box is fine.
+  delivery_fee: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || DECIMAL.test(value),
+      "Use a number with at most 2 decimals, like 2500 or 2500.50",
+    )
+    .refine(
+      (value) => value === "" || Number(value) <= 99999999,
+      "The fee is too large",
+    ),
 });
 
 export type JobFormValues = z.infer<typeof jobSchema>;
@@ -62,10 +74,12 @@ export type JobPayload = {
   package_description: string;
   weight_kg: string;
   distance_km?: string;
+  delivery_fee?: string;
 };
 
 export function toPayload(values: JobFormValues): JobPayload {
   const distance = values.distance_km.trim();
+  const fee = values.delivery_fee.trim();
   return {
     pickup_address: values.pickup_address,
     pickup_contact_name: values.pickup_contact_name,
@@ -77,5 +91,7 @@ export function toPayload(values: JobFormValues): JobPayload {
     weight_kg: values.weight_kg,
     // An empty distance is left out completely, not sent as "".
     ...(distance ? { distance_km: distance } : {}),
+    // An empty fee is left out completely, not sent as "".
+    ...(fee ? { delivery_fee: fee } : {}),
   };
 }

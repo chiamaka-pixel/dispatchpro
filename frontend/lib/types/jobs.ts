@@ -19,6 +19,8 @@ export type Job = {
   package_description: string;
   weight_kg: string;
   distance_km: string | null;
+  // Money. Django leaves it out for drivers, so it may be missing.
+  delivery_fee?: string | null;
   driver: DriverSummary | null;
   attempt_number: number;
   scheduled_for: string | null;

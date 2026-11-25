@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { useJob } from "../../hooks/use-jobs";
 import { ApiError } from "../../lib/api";
 import { formatDateTime } from "../../lib/format";
+import { formatNaira } from "../../lib/money";
 import { STATUS_LABELS, isJobStatus } from "../../lib/status";
 import type { JobEvent } from "../../lib/types/jobs";
 import { StatusBadge } from "../ui/status-badge";
@@ -154,6 +155,9 @@ export function JobDetail({ id }: { id: number }) {
           <dl className="space-y-3">
             <Fact label="Description">{job.package_description}</Fact>
             <Fact label="Weight">{job.weight_kg} kg</Fact>
+            <Fact label="Delivery fee">
+              {job.delivery_fee ? formatNaira(job.delivery_fee) : "Not set"}
+            </Fact>
             <Fact label="Distance">
               {job.distance_km ? `${job.distance_km} km` : "Not set"}
             </Fact>

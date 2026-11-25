@@ -53,6 +53,7 @@ export function NewJobForm({ initialValues }: { initialValues?: JobFormValues })
       package_description: "",
       weight_kg: "",
       distance_km: "",
+      delivery_fee: "",
     },
   });
 
@@ -177,6 +178,13 @@ export function NewJobForm({ initialValues }: { initialValues?: JobFormValues })
             error={errors.distance_km?.message}
           />
         </div>
+        <FormField
+          label="Delivery fee (naira), optional"
+          inputMode="decimal"
+          placeholder="2500"
+          {...register("delivery_fee")}
+          error={errors.delivery_fee?.message}
+        />
       </fieldset>
 
       {formError && (

@@ -23,6 +23,7 @@ function toFormValues(job: JobDetail): JobFormValues {
     package_description: job.package_description,
     weight_kg: job.weight_kg,
     distance_km: job.distance_km ?? "",
+    delivery_fee: job.delivery_fee ?? "",
   };
 }
 

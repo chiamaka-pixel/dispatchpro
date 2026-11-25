@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiError } from "../../lib/api";
+import { formatNaira } from "../../lib/money";
 import {
   getReportSummary,
   type ReportRange,
@@ -41,6 +42,11 @@ function Card({ label, value }: { label: string; value: string }) {
 
 const DATE_INPUT =
   "min-h-11 rounded-md border border-border bg-bg px-3 text-base text-text";
+
+function feeNote(count: number): string {
+  const what = count === 1 ? "job has" : "jobs have";
+  return `${count} delivered ${what} no fee entered, so the money total may be lower than the real amount.`;
+}
 
 export function ReportsView() {
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -141,6 +147,12 @@ export function ReportsView() {
             </p>
           )}
 
+          {state.report.delivered_without_fee > 0 && (
+            <p className="text-sm text-text-muted">
+              {feeNote(state.report.delivered_without_fee)}
+            </p>
+          )}
+
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Card label="Total jobs" value={String(state.report.total_jobs)} />
             <Card
@@ -159,6 +171,10 @@ export function ReportsView() {
             <Card
               label="Delivered distance"
               value={`${state.report.delivered_distance_km} km`}
+            />
+            <Card
+              label="Fees from delivered jobs"
+              value={formatNaira(state.report.delivered_fees)}
             />
           </div>
 

@@ -22,6 +22,9 @@ export type ReportSummary = {
   by_driver: ReportDriverRow[];
   failure_reasons: ReportReasonRow[];
   delivered_distance_km: number;
+  // Money of delivered jobs, like "3000.50", and how many of them have no fee.
+  delivered_fees: string;
+  delivered_without_fee: number;
 };
 
 export type ReportRange = { from: string; to: string };
