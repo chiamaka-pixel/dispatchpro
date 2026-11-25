@@ -18,11 +18,15 @@ from .serializers import (
     JobSerializer,
     TransitionSerializer,
 )
-from .services import change_status, create_job
+from .services import change_status, create_job, edit_job
 from .workflow import WorkflowError
 
 # Most problems are "400: your request is incomplete". These two are special.
-STATUS_FOR_CODE = {"invalid_transition": 409, "forbidden": 403}
+STATUS_FOR_CODE = {
+    "invalid_transition": 409,
+    "forbidden": 403,
+    "job_locked": 409,
+}
 
 
 def workflow_error_response(error: WorkflowError) -> Response:
@@ -89,7 +93,10 @@ class JobViewSet(
             job = create_job(created_by=request.user, **serializer.validated_data)
         except WorkflowError as error:
             return workflow_error_response(error)
-        return Response(JobDetailSerializer(job).data, status=201)
+        return Response(
+            JobDetailSerializer(job, context={"request": request}).data,
+            status=201,
+        )
 
     @action(detail=False, methods=["get"])
     def summary(self, request):
@@ -143,6 +150,21 @@ class JobViewSet(
             request, job, data["to_status"], note=data["note"], reason=data["reason"]
         )
 
+    @action(detail=True, methods=["patch"])
+    def edit(self, request, pk=None):
+        """Fix the facts of a job while it is Pending or Assigned."""
+        job = self.get_object()
+        serializer = JobCreateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        try:
+            job = edit_job(job, request.user, **serializer.validated_data)
+        except WorkflowError as error:
+            return workflow_error_response(error)
+        job = DeliveryJob.objects.select_related("driver__user").get(pk=job.pk)
+        return Response(
+            JobDetailSerializer(job, context={"request": request}).data
+        )
+
     def _apply(self, request, job, to_status, **extra):
         try:
             job = change_status(job, to_status, request.user, **extra)
@@ -152,7 +174,9 @@ class JobViewSet(
         # through get_queryset: after a driver rejects a job it is no longer
         # "theirs", but the change was allowed.
         job = DeliveryJob.objects.select_related("driver__user").get(pk=job.pk)
-        return Response(JobDetailSerializer(job).data)
+        return Response(
+            JobDetailSerializer(job, context={"request": request}).data
+        )
 
 
 class DriverJobListView(CompanyScopedMixin, generics.ListAPIView):

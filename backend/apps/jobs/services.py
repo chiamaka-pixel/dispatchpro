@@ -165,3 +165,71 @@ def change_status(
         _free_driver_if_idle(job.driver)
 
     return job
+
+# Facts a dispatcher may fix after a job exists. Never status, driver,
+# tracking code, company or who created it: those have their own doors.
+EDITABLE_FIELDS = {
+    "pickup_address",
+    "pickup_contact_name",
+    "pickup_phone",
+    "dropoff_address",
+    "dropoff_contact_name",
+    "dropoff_phone",
+    "package_description",
+    "weight_kg",
+    "distance_km",
+    "scheduled_for",
+    "delivery_fee",
+}
+EDITABLE_STATUSES = (Status.PENDING, Status.ASSIGNED)
+
+
+def _show(value) -> str:
+    if value is None or value == "":
+        return "empty"
+    text = str(value)
+    return text if len(text) <= 60 else text[:57] + "..."
+
+
+@transaction.atomic
+def edit_job(job, actor, **fields) -> DeliveryJob:
+    """The ONLY door for fixing the facts of a job.
+
+    Allowed for the admins and dispatchers of the job's company, and only
+    while the job is Pending or Assigned. Every real change is written in the
+    job's history, so the owner can see who changed what.
+    """
+    unknown = set(fields) - EDITABLE_FIELDS
+    if unknown:
+        raise TypeError(f"These fields cannot be edited: {sorted(unknown)}")
+
+    # Lock this job until we finish, so two people cannot edit it together.
+    job = DeliveryJob.objects.select_for_update().get(pk=job.pk)
+    if not _may_do(job, actor, frozenset({DISPATCH})):
+        raise WorkflowError(
+            "forbidden", "Only admins and dispatchers of this company can edit jobs."
+        )
+    if job.status not in EDITABLE_STATUSES:
+        raise WorkflowError(
+            "job_locked", "A job can only be edited while it is Pending or Assigned."
+        )
+
+    changes = []
+    for name, new_value in fields.items():
+        old_value = getattr(job, name)
+        if old_value != new_value:
+            label = name.replace("_", " ")
+            changes.append(f"{label} {_show(old_value)} to {_show(new_value)}")
+            setattr(job, name, new_value)
+    if not changes:
+        return job
+
+    job.save()
+    JobEvent.objects.create(
+        job=job,
+        from_status=job.status,
+        to_status=job.status,
+        actor=actor,
+        note="Edited: " + "; ".join(changes),
+    )
+    return job
