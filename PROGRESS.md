@@ -116,7 +116,7 @@ Online test passed 2026-11-22: reset with the old password shows "You cannot use
 - Step 20a: Privacy note under the contact form (one sentence with a link to /privacy). Only the note and one import were added; the form itself is unchanged.
 - Step 21a: Reports backend. GET /api/v1/reports/summary/ (admin only, own company only, optional date_from/date_to, default last 7 days, max 1 year). Returns total jobs, count per status, delivery rate, per-driver counts, failure reasons, delivered distance. 11 tests. No money yet: jobs have no fee field. Report screen (website) still to do.
 - Step 21b: Reports screen (website). Admin-only page /dispatch/reports with date range (empty = last 7 days), number cards, jobs by status, jobs per driver, failure reasons, friendly empty messages. "Reports" menu item for admins only; pipe allow-list includes reports. Tested online as admin and dispatcher. No money yet (jobs have no fee field).
-
+- Step 22b: Delivery fee (website). Optional "Delivery fee (naira)" box in the new-job form (at most 2 decimals, never negative, friendly errors), fee copied by "copy a job", fee shown on the job page ("Not set" when empty), "Fees from delivered jobs" card on Reports with a note when delivered jobs have no fee. New lib/money.ts formats naira. Drivers and the public tracking page never show the fee. Tested online. Known limit: jobs cannot be edited after creation, so a wrong fee cannot be fixed yet.
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture
