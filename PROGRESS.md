@@ -113,6 +113,7 @@ Online test passed 2026-11-22: reset with the old password shows "You cannot use
 - Step 18c: Driver "My account" link on My jobs page, and /driver/account now checks the role (drivers only). Tested online.
 - Step 19a done online: Neon migrated (token_blacklist tables). Login works again after the migration. Lesson: migrate Neon BEFORE pushing code that needs new tables.
 - Step 19b: Website logout now cancels the long ticket in Django (waits 4 seconds at most, then signs out anyway). Changing the password shows a message, signs you out and opens the login page. Tested online: logout, password change, new password works, old password fails, wrong current password does not sign out. Login-ticket work finished.
+- Step 20a: Privacy note under the contact form (one sentence with a link to /privacy). Only the note and one import were added; the form itself is unchanged.
 
 ## Phase checklist
 
