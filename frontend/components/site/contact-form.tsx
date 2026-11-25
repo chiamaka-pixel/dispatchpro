@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
@@ -182,6 +183,13 @@ export function ContactForm() {
         </button>
       </div>
 
+      <p className="text-[13px] leading-5 text-hp-text-muted">
+        We use your details only to reply to your message. Read our{" "}
+        <Link href="/privacy" className="text-hp-amber underline">
+          Privacy page
+        </Link>{" "}
+        to see how we handle your information and your rights.
+      </p>
       {sent && (
         <p role="status" className="text-[15px] text-hp-on-success-container">
           Thank you. We received your message and will reply soon.
