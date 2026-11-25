@@ -117,6 +117,9 @@ Online test passed 2026-11-22: reset with the old password shows "You cannot use
 - Step 21a: Reports backend. GET /api/v1/reports/summary/ (admin only, own company only, optional date_from/date_to, default last 7 days, max 1 year). Returns total jobs, count per status, delivery rate, per-driver counts, failure reasons, delivered distance. 11 tests. No money yet: jobs have no fee field. Report screen (website) still to do.
 - Step 21b: Reports screen (website). Admin-only page /dispatch/reports with date range (empty = last 7 days), number cards, jobs by status, jobs per driver, failure reasons, friendly empty messages. "Reports" menu item for admins only; pipe allow-list includes reports. Tested online as admin and dispatcher. No money yet (jobs have no fee field).
 - Step 22b: Delivery fee (website). Optional "Delivery fee (naira)" box in the new-job form (at most 2 decimals, never negative, friendly errors), fee copied by "copy a job", fee shown on the job page ("Not set" when empty), "Fees from delivered jobs" card on Reports with a note when delivered jobs have no fee. New lib/money.ts formats naira. Drivers and the public tracking page never show the fee. Tested online. Known limit: jobs cannot be edited after creation, so a wrong fee cannot be fixed yet.
+- Step 23a: Edit a job (backend). PATCH /api/v1/jobs/<id>/edit/ for admins and dispatchers of the same company, only while the job is Pending or Assigned (409 job_locked otherwise). Only the facts of a job can change (addresses, contacts, phones, package, weight, distance, scheduled time, delivery fee), never status, driver, tracking code or company. Every real change writes one history line "Edited: ..." in the same transaction. Also fixed: the fee was visible to drivers in the answers of status changes and job creation (now hidden everywhere). 14 new tests. Website edit screen still to do.
+
+
 ## Phase checklist
 
 - [x] Planning, PRD, design system, architecture

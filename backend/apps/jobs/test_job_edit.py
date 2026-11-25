@@ -71,7 +71,7 @@ def test_a_dispatcher_can_edit_a_pending_job_and_history_records_it(
     company, dispatcher
 ):
     job = make_job(company, dispatcher)
-    res = client_for(dispatcher).patch(
+    res = client_for(dispatcher).post(
         edit_url(job),
         {"delivery_fee": "2500.50", "dropoff_address": "New place, Lekki"},
         format="json",
@@ -91,7 +91,7 @@ def test_a_dispatcher_can_edit_a_pending_job_and_history_records_it(
 
 def test_an_assigned_job_can_be_edited_too(company, dispatcher):
     job = make_job(company, dispatcher, "assigned")
-    res = client_for(dispatcher).patch(
+    res = client_for(dispatcher).post(
         edit_url(job), {"package_description": "Bigger box"}, format="json"
     )
     assert res.status_code == 200, res.data
@@ -110,7 +110,7 @@ def test_jobs_that_moved_on_are_locked(company, dispatcher):
         "cancelled",
     ):
         job = make_job(company, dispatcher, status)
-        res = client_for(dispatcher).patch(
+        res = client_for(dispatcher).post(
             edit_url(job), {"dropoff_address": "Sneaky change"}, format="json"
         )
         assert res.status_code == 409, status
@@ -122,7 +122,7 @@ def test_jobs_that_moved_on_are_locked(company, dispatcher):
 
 def test_an_edit_that_changes_nothing_writes_no_history(company, dispatcher):
     job = make_job(company, dispatcher)
-    res = client_for(dispatcher).patch(
+    res = client_for(dispatcher).post(
         edit_url(job), {"dropoff_address": "B street"}, format="json"
     )
     assert res.status_code == 200
@@ -135,7 +135,7 @@ def test_drivers_cannot_edit_even_their_own_job(company, dispatcher):
         user=driver_user, company=company, availability="available"
     )
     job = make_job(company, dispatcher, "assigned", driver=profile)
-    res = client_for(driver_user).patch(
+    res = client_for(driver_user).post(
         edit_url(job), {"dropoff_address": "Mine now"}, format="json"
     )
     assert res.status_code == 403
@@ -146,7 +146,7 @@ def test_drivers_cannot_edit_even_their_own_job(company, dispatcher):
 def test_another_companys_job_is_not_found(company, other_company, dispatcher):
     stranger = make_user(other_company, "edit.stranger@example.com", "dispatcher")
     job = make_job(company, dispatcher)
-    res = client_for(stranger).patch(
+    res = client_for(stranger).post(
         edit_url(job), {"dropoff_address": "Not yours"}, format="json"
     )
     assert res.status_code == 404
@@ -156,7 +156,7 @@ def test_another_companys_job_is_not_found(company, other_company, dispatcher):
 
 def test_signed_out_visitors_are_refused(company, dispatcher):
     job = make_job(company, dispatcher)
-    res = APIClient().patch(
+    res = APIClient().post(
         edit_url(job), {"dropoff_address": "Anon"}, format="json"
     )
     assert res.status_code == 401
@@ -165,7 +165,7 @@ def test_signed_out_visitors_are_refused(company, dispatcher):
 def test_status_driver_and_tracking_code_cannot_be_changed_here(company, dispatcher):
     job = make_job(company, dispatcher)
     code = job.tracking_code
-    res = client_for(dispatcher).patch(
+    res = client_for(dispatcher).post(
         edit_url(job),
         {"status": "delivered", "tracking_code": "DP-HACKED", "company": 999},
         format="json",
@@ -186,7 +186,7 @@ def test_bad_values_are_refused(company, dispatcher):
         {"weight_kg": "0"},
         {"pickup_phone": "123"},
     ):
-        res = api.patch(edit_url(job), payload, format="json")
+        res = api.post(edit_url(job), payload, format="json")
         assert res.status_code == 400, payload
     job.refresh_from_db()
     assert job.delivery_fee == Decimal("1000.00")
@@ -195,7 +195,7 @@ def test_bad_values_are_refused(company, dispatcher):
 
 def test_the_fee_can_be_cleared(company, dispatcher):
     job = make_job(company, dispatcher, fee=Decimal("2500"))
-    res = client_for(dispatcher).patch(
+    res = client_for(dispatcher).post(
         edit_url(job), {"delivery_fee": None}, format="json"
     )
     assert res.status_code == 200, res.data
@@ -206,7 +206,7 @@ def test_the_fee_can_be_cleared(company, dispatcher):
 
 def test_a_phone_fix_is_saved_and_recorded(company, dispatcher):
     job = make_job(company, dispatcher)
-    res = client_for(dispatcher).patch(
+    res = client_for(dispatcher).post(
         edit_url(job), {"dropoff_phone": "08031112222"}, format="json"
     )
     assert res.status_code == 200, res.data

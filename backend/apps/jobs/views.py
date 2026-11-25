@@ -150,7 +150,7 @@ class JobViewSet(
             request, job, data["to_status"], note=data["note"], reason=data["reason"]
         )
 
-    @action(detail=True, methods=["patch"])
+    @action(detail=True, methods=["post"])
     def edit(self, request, pk=None):
         """Fix the facts of a job while it is Pending or Assigned."""
         job = self.get_object()
