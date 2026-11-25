@@ -10,6 +10,7 @@ export type NavItem = { href: string; label: string; adminOnly?: boolean };
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dispatch", label: "Jobs" },
   { href: "/dispatch/team", label: "Team", adminOnly: true },
+  { href: "/dispatch/reports", label: "Reports", adminOnly: true },
   { href: "/dispatch/account", label: "My account" },
 ];
 
