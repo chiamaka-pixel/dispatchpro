@@ -68,6 +68,10 @@ class DeliveryJob(models.Model):
         blank=True,
         related_name="jobs",
     )
+    # What the customer pays, in naira. Empty for older jobs.
+    delivery_fee = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
     attempt_number = models.PositiveSmallIntegerField(default=1)
     scheduled_for = models.DateTimeField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
@@ -90,6 +94,11 @@ class DeliveryJob(models.Model):
                 condition=models.Q(distance_km__isnull=True)
                 | models.Q(distance_km__gte=0),
                 name="job_distance_not_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(delivery_fee__isnull=True)
+                | models.Q(delivery_fee__gte=0),
+                name="job_fee_not_negative",
             ),
             models.CheckConstraint(
                 condition=models.Q(attempt_number__gte=1),

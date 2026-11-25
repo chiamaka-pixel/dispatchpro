@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.accounts.models import User
 from apps.fleet.models import DriverProfile
 
 from .models import DeliveryJob, FailedDelivery, JobEvent
@@ -59,6 +60,7 @@ class JobSerializer(serializers.ModelSerializer):
             "package_description",
             "weight_kg",
             "distance_km",
+            "delivery_fee",
             "driver",
             "attempt_number",
             "scheduled_for",
@@ -67,6 +69,16 @@ class JobSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = fields
+
+    def to_representation(self, job):
+        data = super().to_representation(job)
+        # Money is for the office only. Drivers never see the fee.
+        request = self.context.get("request")
+        if request is not None and (
+            getattr(request.user, "role", None) == User.Role.DRIVER
+        ):
+            data.pop("delivery_fee", None)
+        return data
 
 
 class JobDetailSerializer(JobSerializer):
@@ -98,11 +110,13 @@ class JobCreateSerializer(serializers.ModelSerializer):
             "package_description",
             "weight_kg",
             "distance_km",
+            "delivery_fee",
             "scheduled_for",
         )
         extra_kwargs = {
             "weight_kg": {"min_value": Decimal("0.01")},
             "distance_km": {"min_value": Decimal("0")},
+            "delivery_fee": {"min_value": Decimal("0")},
         }
 
 

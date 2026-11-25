@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
@@ -119,5 +120,17 @@ class ReportSummaryView(APIView):
                 "by_driver": by_driver,
                 "failure_reasons": failure_reasons,
                 "delivered_distance_km": float(distance or 0),
+                **_fee_summary(jobs),
             }
         )
+
+
+def _fee_summary(jobs):
+    """Money of delivered jobs. Delivered jobs saved without a fee are counted
+    (not guessed), so the owner knows when the total is not complete."""
+    delivered = jobs.filter(status=DeliveryJob.Status.DELIVERED)
+    total = delivered.aggregate(total=Sum("delivery_fee"))["total"] or Decimal("0")
+    return {
+        "delivered_fees": f"{total:.2f}",
+        "delivered_without_fee": delivered.filter(delivery_fee__isnull=True).count(),
+    }
