@@ -20,4 +20,5 @@ urlpatterns = [
     path("api/v1/contact/", include("apps.inquiries.urls")),
     path("api/v1/team/", include("apps.accounts.team_urls")),
     path("api/v1/public/track/", include("apps.jobs.public_urls")),
+    path("api/v1/reports/", include("apps.jobs.reports_urls")),
 ]
