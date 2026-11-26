@@ -1,7 +1,44 @@
 # DispatchPro: Architecture
 
-How DispatchPro is built. Status: draft v1 (2026-10-22). Product behavior lives in `PRD.md`, visual rules in `DESIGN_SYSTEM.md`.
+How DispatchPro is built. Status: draft v1 (2026-10-22), updated 2026-11-26: read section 0 first. Product behavior lives in `PRD.md`, visual rules in `DESIGN_SYSTEM.md`.
 
+## 0. What changed since v1 (updated 2026-11-26)
+
+Where this section and the older sections below disagree, this section is right.
+
+### Where it runs
+- Database: Neon PostgreSQL (Frankfurt). API: Render free web service, prefix `/api/v1`. Website: Vercel. A free uptime monitor pings `/api/v1/health/`.
+- Free hosting is for the pilot only. Render sleeps after about 15 minutes idle (the first request takes about a minute).
+
+### Sign-in and the browser (replaces the "bearer token in the browser" idea in sections 7 and 9)
+- The browser talks only to Next.js. Tokens live in httpOnly cookies (`dp_access`, `dp_refresh`), so page code can never read them.
+- One pipe, `/api/backend/[...path]`, forwards calls to Django with the token. It has an allow-list of first path words (`jobs`, `drivers`, `driver`, `team`, `reports`) plus exact paths (`auth/invitations`, `auth/change-password`). A POST needs a JSON body. An upstream 401 signs the person out.
+- Login tickets: access 30 minutes, refresh 7 days. The simplejwt blacklist is on: the long ticket is cancelled on logout (`/auth/logout/`), on password change, reset or owner change, and when a person is deactivated. One watcher does this (`apps/accounts/signals.py`). Short tickets cannot be cancelled. Tickets issued before 2026-11-25 are not covered and run out within 7 days.
+- Accounts are invite-only: no public sign-up and no Google sign-in. The owner creates a company and its first admin; the admin invites dispatchers and drivers. There are one-time password reset links (an admin can make one for a dispatcher or driver), a change-my-password screen, and a Team page (deactivate or reactivate, never delete).
+
+### Built differently from the plan
+- There is no `pricing` app and no fee calculator yet. The fee is an optional `delivery_fee` on the job (naira, 2 decimals, never negative, checked in the API and the database). It is hidden from drivers and from public tracking. `fee_amount` and `fee_breakdown` in section 5 are not built.
+- Reports are one address: `GET /reports/summary/` (admin only, own company only, optional `date_from` and `date_to`, default last 7 days, at most one year). It returns counts per status, delivery rate, jobs per driver, failure reasons, delivered distance and delivered fees (and how many delivered jobs have no fee). The page is `/dispatch/reports`, with a CSV download built in the browser. `/reports/failures/` and `/reports/drivers/` were not built separately.
+- Jobs can be edited with `POST /jobs/{id}/edit/` only while Pending or Assigned, by admins and dispatchers of the same company. Every real change writes one history line (a `JobEvent` whose from and to status are equal). Status, driver, tracking code and company can never be edited.
+- Not built yet: vehicles, maps, live rider location, customer notifications, the customer role.
+
+### Public doors (no login, each with a rate limit)
+- Contact form `POST /contact/` (10 an hour per visitor, a hidden spam-trap field). It is saved, then an email notice is sent through Resend.
+- Tracking `GET /public/track/<code>/` (only wrong guesses are counted, 60 an hour). It shows the tracking code, status, company name, support phone and timeline only.
+- Invitation lookup and accept, and password reset request and confirm.
+- The real visitor address: `config/client_ip.py` trusts only the last `X-Forwarded-For` entry. Next.js proves it is the caller with a shared secret (`X-BFF-Secret`) and passes the real visitor address. The secret lives only in the hosting settings, never in git.
+
+### Email
+- Render free blocks SMTP, so email goes through Resend over HTTPS. Until a domain is verified it only reaches the owner's own address. So reset and invitation links are copied from the Team page and sent by hand.
+
+### Running it
+- Neon migrations: set `DATABASE_URL` by hand in one terminal, check it points to Neon, run `migrate`, remove the variable. Migrate Neon before pushing code that needs new tables.
+- New customer steps: `docs/NEW_CUSTOMER_CHECKLIST.md`.
+
+### Known limits
+- Rate-limit counters are in memory, so they reset when the server restarts.
+- The Team list is not paged. Expired blacklist rows need cleaning from time to time (`flushexpiredtokens`).
+- No own domain yet. Free hosting only.
 ## 1. Overview
 
 ```
@@ -203,3 +240,13 @@ It returns the total and a breakdown dictionary. The result is stored on the job
 | 2026-10-22 | Append-only `JobEvent` log | Powers timeline, audit trail and reports |
 | 2026-10-22 | Leaflet instead of Google Maps first | No billing account needed to start |
 | 2026-10-22 | Polling before WebSockets | Simpler, good enough for the pilot |
+| 2026-10-27 | Browser talks only to Next.js, tokens in httpOnly cookies | Page code can never read the tokens |
+| 2026-11-19 | Invite-only accounts, no open sign-up | The owner controls who gets a company |
+| 2026-11-20 | Email and password only, no Google sign-in | Fewer moving parts |
+| 2026-11-21 | Email through Resend over HTTPS | Free Render blocks SMTP |
+| 2026-11-21 | Real visitor address through a shared-secret handshake | Rate limits must not be fooled by fake headers |
+| 2026-11 | Cancelled jobs are final; people are deactivated, never deleted | History must stay |
+| 2026-11-25 | Cancel long login tickets with the simplejwt blacklist | Logout, password change and deactivation must really end old logins |
+| 2026-11-25 | Delivery fee is a manual optional field, no calculator yet | Money in reports first; rules can come later |
+| 2026-11-26 | Job edits only while Pending or Assigned, each change in the history | Fix typos without hiding who changed money |
+| 2026-11-26 | CSV built in the browser | No new server address and no new data exposure |
