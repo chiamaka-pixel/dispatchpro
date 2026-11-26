@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiError } from "../../lib/api";
 import { formatNaira } from "../../lib/money";
+import { downloadCsv, reportToCsv } from "../../lib/report-csv";
 import {
   getReportSummary,
   type ReportRange,
@@ -137,9 +138,23 @@ export function ReportsView() {
 
       {state.kind === "done" && (
         <div className="space-y-6">
-          <h2 className="text-lg font-semibold text-text">
-            {state.report.date_from} to {state.report.date_to}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-text">
+              {state.report.date_from} to {state.report.date_to}
+            </h2>
+            <button
+              type="button"
+              onClick={() =>
+                downloadCsv(
+                  `report-${state.report.date_from}-to-${state.report.date_to}.csv`,
+                  reportToCsv(state.report),
+                )
+              }
+              className="min-h-11 rounded-md border border-border px-4 text-sm text-text hover:bg-surface"
+            >
+              Download spreadsheet (CSV)
+            </button>
+          </div>
 
           {state.report.total_jobs === 0 && (
             <p className="text-sm text-text-muted">

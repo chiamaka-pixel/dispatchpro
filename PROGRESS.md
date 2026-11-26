@@ -1,6 +1,6 @@
 # PROGRESS.md: DispatchPro handoff file
 
-Last updated: 2026-11-20. Owner: Julia.
+Last updated: 2026-11-26. Owner: Julia.
 
 Any AI tool (Claude, ChatGPT, OpenCode, Cursor, Claude Code) must read this file after AGENTS.md at the start of every session, and update it after every finished step.
 
