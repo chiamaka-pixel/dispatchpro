@@ -125,7 +125,7 @@ Online test passed 2026-11-22: reset with the old password shows "You cannot use
 - Step 26a: Homepage "How it works" (4 steps with titles) and "Questions" (6 separate click-to-open answers) sections added in components/site/how-it-works-faq.tsx. Built by OpenCode, reviewed and rewritten by hand (the first version had all six questions inside one box, and no step titles). Checked on screen: cards, open/close, Tab key, phone width, Privacy link. Old HowItWorks in home-sections.tsx is now unused.
 - Step 26b: Fixed Step 23a wording: edit job is POST /api/v1/jobs/<id>/edit/ (not PATCH), because the pipe only allows GET and POST.
 - Step 26c: Removed the old unused HowItWorks and its STEPS list from home-sections.tsx (32 lines). tsc clean. Lint shows 1 known warning in change-password-form.tsx (window.location.assign, kept on purpose for a full reload after a password change).
-
+- Step 27a: Backup restore test PASSED. Neon backup of 2026-11-26 restored into a throwaway local database: all 19 tables, with right row counts (jobs 5, users 9, job events 35). First try failed because Neon adds a Neon-only column setting (pg_attver) that local PostgreSQL rejects; fix is to remove those lines from the SQL text before loading. Written into docs/MAINTENANCE.md. Throwaway database deleted.
 
 ## Phase checklist
 

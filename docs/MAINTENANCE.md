@@ -19,3 +19,19 @@ Never run pytest, runserver or seed in the Neon window.
 - Look at the contact messages in the online admin.
 - Check that the uptime monitor is green.
 - Open the website once and sign in, to be sure it works.
+
+## How to restore a backup
+
+Proven on 2026-12-03: the backup of 2026-11-26 was restored into a throwaway local database and all 19 tables came back with the right row counts (companies 2, users 9, jobs 5, job events 35).
+
+Why a plain restore fails locally: a Neon backup contains a Neon-only setting on some columns (`SET (pg_attver=...)`). Normal local PostgreSQL does not know it and refuses to create those tables. Fix: turn the backup into a text file, remove only those lines, then load it.
+
+1. Make a NEW empty database: `createdb -U postgres dispatchpro_restore_test`
+2. Turn the backup into text: `pg_restore --no-owner --no-privileges -f restore-raw.sql <backup.dump>`
+3. Remove every line that matches `^ALTER TABLE ONLY \S+ ALTER COLUMN \S+ SET \(pg_attver=\d+\);$` and save as `restore-clean.sql` (UTF-8, no BOM, LF line endings, so COPY data is not damaged). About 27 lines were removed last time.
+4. Load it and stop at the first error: `psql -U postgres -d dispatchpro_restore_test -v ON_ERROR_STOP=1 -q -f restore-clean.sql`
+5. Count rows in every table and compare with the real data.
+6. Delete `restore-raw.sql` and `restore-clean.sql` right away. They contain personal data. Never put them in the repo.
+7. When finished, delete the test database: `dropdb -U postgres dispatchpro_restore_test`
+
+Rules: never restore on top of the real Neon database without asking first. Restoring into Neon itself should not need the line removal, but that was not tested. Test a restore again after any big change to the database.
