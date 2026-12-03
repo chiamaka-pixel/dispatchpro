@@ -10,8 +10,8 @@ import {
   Features,
   HandoverStrip,
   Hero,
-  HowItWorks,
 } from "../components/site/home-sections";
+import { HowItWorks, Faq } from "../components/site/how-it-works-faq";
 import { SiteFooter } from "../components/site/site-footer";
 import { SiteHeader } from "../components/site/site-header";
 
@@ -50,6 +50,7 @@ export default function HomePage() {
         <Hero />
         <Features />
         <HowItWorks />
+        <Faq />
         <HandoverStrip />
         <ContactSection />
       </main>
