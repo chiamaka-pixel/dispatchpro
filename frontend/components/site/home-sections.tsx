@@ -68,12 +68,6 @@ const FEATURES: { icon: IconType; title: string; text: string }[] = [
   },
 ];
 
-const STEPS = [
-  "A dispatcher creates a job and assigns a driver.",
-  "The driver accepts, picks up and delivers from their phone.",
-  "You see every update on the board.",
-];
-
 const CONTACTS: {
   icon: IconType;
   title: string;
@@ -270,32 +264,6 @@ export function Features() {
             </article>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function HowItWorks() {
-  return (
-    <section
-      id="how-it-works"
-      className="scroll-mt-16 border-t border-hp-line py-20"
-    >
-      <div className="mx-auto max-w-6xl px-6">
-        <h2 className={`${H2} mb-8 max-w-xl`}>How it works</h2>
-        <ol className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <li
-              key={step}
-              className="flex h-full flex-col gap-4 rounded-2xl border border-hp-line bg-hp-surface-low p-6"
-            >
-              <span className="inline-flex size-9 items-center justify-center rounded-full bg-hp-amber font-hp-display text-base font-semibold text-hp-on-amber">
-                {index + 1}
-              </span>
-              <p className="text-pretty text-lg leading-7 text-hp-text">{step}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

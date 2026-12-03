@@ -124,7 +124,7 @@ Online test passed 2026-11-22: reset with the old password shows "You cannot use
 - Step 25a: Maintenance note (docs/MAINTENANCE.md): once a month run flushexpiredtokens against Neon (same careful Neon routine) to delete expired login ticket rows. Tried locally first.
 - Step 26a: Homepage "How it works" (4 steps with titles) and "Questions" (6 separate click-to-open answers) sections added in components/site/how-it-works-faq.tsx. Built by OpenCode, reviewed and rewritten by hand (the first version had all six questions inside one box, and no step titles). Checked on screen: cards, open/close, Tab key, phone width, Privacy link. Old HowItWorks in home-sections.tsx is now unused.
 - Step 26b: Fixed Step 23a wording: edit job is POST /api/v1/jobs/<id>/edit/ (not PATCH), because the pipe only allows GET and POST.
-
+- Step 26c: Removed the old unused HowItWorks and its STEPS list from home-sections.tsx (32 lines). tsc clean. Lint shows 1 known warning in change-password-form.tsx (window.location.assign, kept on purpose for a full reload after a password change).
 
 
 ## Phase checklist
