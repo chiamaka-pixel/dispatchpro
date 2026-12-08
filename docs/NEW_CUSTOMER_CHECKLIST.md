@@ -49,5 +49,5 @@ Never paste passwords, invitation links, the Neon connection string or any key i
 
 ## Limits to say out loud
 - Free hosting: not for guaranteed uptime. Pilot only.
-- No backups plan yet beyond the database provider's own history.
+- Backups: the owner makes a manual database backup (see docs/MAINTENANCE.md). The free database provider only keeps about 6 hours of history. A restore was tested on 2026-12-03.
 - Privacy notice is a starting point and needs a lawyer's check before wide promotion.
