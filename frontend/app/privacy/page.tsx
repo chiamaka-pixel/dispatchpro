@@ -7,10 +7,10 @@ export const metadata: Metadata = {
   title: `Privacy notice | ${SITE.name}`,
 };
 
-// Before you promote the site, replace this with your full name or your
-// registered business name.
-const OPERATOR = SITE.name;
-const UPDATED = "22 November 2026";
+// The person or business that runs the service. Change it if a registered
+// business name is used later.
+const OPERATOR = "Chiamaka Julia Kenneth";
+const UPDATED = "8 December 2026";
 
 type Section = { title: string; paragraphs?: string[]; bullets?: string[] };
 
